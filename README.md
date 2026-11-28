@@ -33,26 +33,26 @@ It looks and moves like the rest of Omarchy: the lock screen and polkit dialog a
 
 ### Download the signed Arch package (recommended)
 
-Download `v0.1.0-10` from [GitHub Releases](https://github.com/palprateek/omafaze/releases/latest), then verify its SHA-256 digest and detached PGP signature before installing:
+Download `v0.1.0-11` from [GitHub Releases](https://github.com/palprateek/omafaze/releases/latest), then verify its SHA-256 digest and detached PGP signature before installing:
 
 ```sh
 pkg_dir=$(mktemp -d)
 gpg_dir="$pkg_dir/gnupg"
 mkdir -m 700 "$gpg_dir"
-base=https://github.com/palprateek/omafaze/releases/download/v0.1.0-10
+base=https://github.com/palprateek/omafaze/releases/download/v0.1.0-11
 
-curl -fsSL -o "$pkg_dir/omafaze-0.1.0-10-x86_64.pkg.tar.zst" \
-  "$base/omafaze-0.1.0-10-x86_64.pkg.tar.zst"
-curl -fsSL -o "$pkg_dir/omafaze-0.1.0-10-x86_64.pkg.tar.zst.sig" \
-  "$base/omafaze-0.1.0-10-x86_64.pkg.tar.zst.sig"
+curl -fsSL -o "$pkg_dir/omafaze-0.1.0-11-x86_64.pkg.tar.zst" \
+  "$base/omafaze-0.1.0-11-x86_64.pkg.tar.zst"
+curl -fsSL -o "$pkg_dir/omafaze-0.1.0-11-x86_64.pkg.tar.zst.sig" \
+  "$base/omafaze-0.1.0-11-x86_64.pkg.tar.zst.sig"
 curl -fsSL -o "$pkg_dir/SHA256SUMS" "$base/SHA256SUMS"
 curl -fsSL -o "$pkg_dir/SIGNING-PUBLIC-KEY.asc" "$base/SIGNING-PUBLIC-KEY.asc"
 
 (cd "$pkg_dir" && sha256sum -c SHA256SUMS)
 gpg --homedir "$gpg_dir" --import "$pkg_dir/SIGNING-PUBLIC-KEY.asc"
 gpg --homedir "$gpg_dir" --verify \
-  "$pkg_dir/omafaze-0.1.0-10-x86_64.pkg.tar.zst.sig" \
-  "$pkg_dir/omafaze-0.1.0-10-x86_64.pkg.tar.zst"
+  "$pkg_dir/omafaze-0.1.0-11-x86_64.pkg.tar.zst.sig" \
+  "$pkg_dir/omafaze-0.1.0-11-x86_64.pkg.tar.zst"
 ```
 
 Confirm that `gpg --verify` prints a good signature from primary key fingerprint
@@ -69,7 +69,7 @@ Confirm that `gpg --verify` prints a good signature from primary key fingerprint
 Install the verified archive, then preview and activate setup **as your desktop user**:
 
 ```sh
-sudo pacman -U "$pkg_dir/omafaze-0.1.0-10-x86_64.pkg.tar.zst"
+sudo pacman -U "$pkg_dir/omafaze-0.1.0-11-x86_64.pkg.tar.zst"
 rm -rf "$pkg_dir"
 
 omafaze setup --dry-run

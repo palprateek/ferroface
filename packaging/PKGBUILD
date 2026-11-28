@@ -1,7 +1,7 @@
 # Local-worktree build, entirely offline. Supply the paths documented in README.md.
 pkgname=omafaze
 pkgver=0.1.0
-pkgrel=10
+pkgrel=11
 pkgdesc='Native Rust face unlock for Omarchy, with password fallback'
 arch=('x86_64')
 url='https://github.com/palprateek/omafaze'
