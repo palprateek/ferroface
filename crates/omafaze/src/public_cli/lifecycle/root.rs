@@ -90,6 +90,7 @@ fn safe_dir(path: &Path, mode: u32) -> Result<(), String> {
         Err(e) if e.kind() == io::ErrorKind::NotFound => fs::DirBuilder::new()
             .mode(mode)
             .create(path)
+            .and_then(|()| fs::set_permissions(path, fs::Permissions::from_mode(mode)))
             .map_err(|e| io_context(path, e)),
         Err(e) => Err(io_context(path, e)),
     }
@@ -609,7 +610,12 @@ pub(super) fn setup(login: bool, webcam: bool) -> Result<(), String> {
     preflight_pam(login)?;
     let _lock = lock()?;
     let (before_state, mut state) = read_state()?;
-    safe_dir(Path::new("/etc/omafaze"), 0o755)?;
+    let config_dir = Path::new("/etc/omafaze");
+    safe_dir(config_dir, 0o755)?;
+    // Repair installs created under a restrictive sudo umask. The scanner
+    // and desktop clients need to traverse this directory to read config.
+    fs::set_permissions(config_dir, fs::Permissions::from_mode(0o755))
+        .map_err(|e| io_context(config_dir, e))?;
     let (mut tx, settings) = draft_setup(login, webcam)?;
     for change in tx.planned.iter().filter(|change| change.before.is_none()) {
         state.config_owned |= change.path == Path::new(CONFIG);
