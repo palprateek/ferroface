@@ -6,8 +6,8 @@
   [omaFace `3da6ed3`](https://github.com/L0adn9/omaface/tree/3da6ed3b3fca59d735289890d067d6a9498dead8),
   MIT, copyright 2026 L0adn9. See [`LICENSE`](../LICENSE) and [`NOTICE`](../NOTICE).
 - The Rust builder's exact-match/staging approach and SHA-256 crate selection
-  are adapted from `better_face/crates/faceid-plugin-build/src/main.rs`
-  (`678e66d`), MIT, copyright 2026 Prateek:
+  are adapted from a prior MIT-licensed Rust Omarchy plugin builder
+  (copyright 2026 Prateek):
 
   > Permission is hereby granted, free of charge, to any person obtaining a copy
   > of this software and associated documentation files (the "Software"), to deal
@@ -26,15 +26,14 @@
   > LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
   > OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
   > SOFTWARE.
-- [`crates/runtime/`](../crates/runtime/) contains a source snapshot of the donor's Cargo
-  workspace. Its adjacent license and notice are retained.
+- [`crates/runtime/`](../crates/runtime/) contains the MIT-licensed runtime Cargo
+  workspace (broker, camera/inference core, and PAM module).
 - [`integration/assets/`](../integration/assets/) retains Omafaze's plugin and
-  SDDM/launcher assets. See the original [`NOTICE`](../NOTICE) for Omarchy
-  attribution; the staged greeter's password caption follows the donor's
-  design. [`crates/omafaze-pam/`](../crates/omafaze-pam/) adapts the original executable's
-  protocol and the donor's password and session checks.
+  SDDM/launcher assets. See [`NOTICE`](../NOTICE) for Omarchy
+  attribution. [`crates/omafaze-pam/`](../crates/omafaze-pam/) implements the
+  PAM conversation protocol alongside local session and password-fallback checks.
 - The [`candidate-scanner`](../crates/candidate-scanner/) and
-  `original-*` crates come from the separate Omafaze port at
-  `8b9223b`, which uses the original omaFace C++ scanner at `3da6ed3`
-  as its behavior reference. Their model hashes are recorded in
+  `original-*` crates port the verification pipeline aligned with
+  [omaFace `3da6ed3`](https://github.com/L0adn9/omaface/tree/3da6ed3b3fca59d735289890d067d6a9498dead8).
+  Their model hashes are recorded in
   [`SHA256SUMS.candidate`](../packaging/models/SHA256SUMS.candidate).

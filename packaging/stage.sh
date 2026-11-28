@@ -38,6 +38,7 @@ lib=$usr/lib/omafaze
 system=$repo/integration/system
 assets=$repo/integration/assets
 
+export RUSTFLAGS="--remap-path-prefix=$repo=omafaze --remap-path-prefix=${CARGO_HOME:-$HOME/.cargo}=cargo${RUSTFLAGS:+ $RUSTFLAGS}"
 cargo=("${CARGO:-cargo}" build --offline --locked --target-dir "$work/target")
 "${cargo[@]}" "${flags[@]}" --manifest-path "$repo/crates/omafaze/Cargo.toml" --bin omafaze
 if [[ $profile == release ]] &&

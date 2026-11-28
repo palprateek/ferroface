@@ -1,5 +1,5 @@
-//! omaFace's original patch tables and CLI contract (MIT), with Rust pattern
-//! matching and hashing adapted from better_face's `faceid-plugin-build` (MIT).
+//! omaFace's original patch tables and CLI contract (MIT, copyright 2026 L0adn9),
+//! with Rust pattern matching and hashing (MIT, copyright 2026 Prateek).
 
 #![forbid(unsafe_code)]
 

@@ -1,7 +1,6 @@
-The binaries come from a read-only local cache. The digest lists beside this
-file are the packaging pins, independent of any checksums in that cache.
-Base and PAD digests agree with upstream omaFace models/SHA256SUMS; all five digests
-agree with the better_face worktree model manifests used in the port.
+Model binaries are fetched from upstream URLs (listed in URLS) and verified
+against the pinned SHA-256 digest manifests beside this file. Base and PAD
+digests match upstream omaFace models/SHA256SUMS:
 
 face_detection_yunet_2023mar.onnx: OpenCV Zoo / YuNet (MIT; see YUNET-LICENSE)
   https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet

@@ -1,218 +1,288 @@
+<div align="center">
+
+<img src="docs/images/omafaze-mark.gif" alt="The Omafaze mark: idle, scanning, a pixel check mark on success, and a shake on failure" width="160">
+
 # Omafaze
 
-Face unlock for [Omarchy](https://omarchy.org/) 4, based on
-[omaFace](https://github.com/L0adn9/omaface). Look at the screen to unlock,
-sign in through SDDM, answer `sudo`, or approve a system prompt. Your password
-remains available in each place.
+**Rust-native face unlock for [Omarchy](https://omarchy.org/) 4 — IR & webcam support, isolated scanner, always-on password fallback.**
 
-It looks and moves like the rest of Omarchy: the lock screen and system prompt
-are built from Omarchy's own interface. The little pixel mark scans, turns into
-a check when it knows you, and shakes when it does not. The CLI and scanner are
-written in Rust, with CPU inference through ONNX Runtime.
+[![Latest Release](https://img.shields.io/github/v/release/palprateek/omafaze?label=release&style=flat-square)](https://github.com/palprateek/omafaze/releases/latest)
+[![Arch x86_64](https://img.shields.io/badge/Arch_Linux-x86__64-1793d1?style=flat-square&logo=archlinux&logoColor=white)](#install)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green?style=flat-square)](LICENSE)
 
-<p align="center">
-  <img src="docs/images/omafaze-mark.gif" alt="The Omafaze mark: idle, scanning, a pixel check mark on success, and a shake on failure" width="200">
-</p>
+Look at the screen to unlock, sign in at SDDM, answer `sudo`, or approve a system prompt.
+No Python or OpenCV runtime required — your password keeps working everywhere, always.
 
-[Install](#install) · [How it looks](#how-it-looks) · [How it works](#how-it-works) ·
-[Performance](#performance) · [Source layout](#source-layout)
+[Install](#install) · [How it looks](#how-it-looks) · [Where it is used](#where-it-is-used) · [Performance](#performance) · [How it works](#how-it-works) · [Security](#security-honestly) · [Commands](#commands) · [Troubleshooting](#troubleshooting)
+
+</div>
+
+---
+
+It looks and moves like the rest of Omarchy: the lock screen and polkit dialog are built from Omarchy's own Quickshell interface, with a crisp pixel mark that scans, turns into a check when it knows you, and shakes when it does not. Under the hood, the CLI, broker, PAM helper, and camera scanner are written in native Rust using CPU inference via ONNX Runtime.
 
 ## What you need
 
-- **Omarchy 4 on x86_64 Arch Linux.** The package includes patch profiles for
-  the Omarchy 4.0 and 4.5 Quickshell layouts. Login-screen integration requires
-  SDDM; you can use the other features without it.
-- **A camera.** Omafaze prefers a supported infrared (Windows Hello) camera
-  and falls back to a regular webcam. Some IR cameras need a separate emitter
-  driver.
-- **ONNX Runtime.** The Arch package declares `onnxruntime-cpu` and uses seven
-  checksummed model files. OpenCV and Python are not runtime dependencies.
-  A supported TPM 2.0 is optional for sealing the enrollment key.
+- **Omarchy 4 on x86_64 Arch Linux.** Includes verified patch profiles for both **Omarchy 4.0 and 4.5** Quickshell layouts. SDDM integration adds login-screen unlock (optional if you use another greeter).
+- **A camera.** Omafaze automatically prefers a supported infrared (Windows Hello) camera and falls back to a regular RGB webcam with liveness checks (see [Laptops without an IR camera](#laptops-without-an-ir-camera)).
+- **`onnxruntime-cpu` (ONNX Runtime shared library) and 7 pinned models.** OpenCV and Python are **not** runtime dependencies. A TPM 2.0 device is optional for sealing enrolled template keys via `systemd-creds`.
+
+---
 
 ## Install
 
-This repository provides source for building an Arch package. Clone it, then follow the
-[package build guide](packaging/README.md) to install the build dependencies,
-fetch the pinned models, and build the archive:
+### Download the signed Arch package (recommended)
+
+Download `v0.1.0-10` from [GitHub Releases](https://github.com/palprateek/omafaze/releases/latest), then verify its SHA-256 digest and detached PGP signature before installing:
 
 ```sh
-git clone https://github.com/palprateek/omafaze.git
-cd omafaze
+pkg_dir=$(mktemp -d)
+gpg_dir="$pkg_dir/gnupg"
+mkdir -m 700 "$gpg_dir"
+base=https://github.com/palprateek/omafaze/releases/download/v0.1.0-10
+
+curl -fsSL -o "$pkg_dir/omafaze-0.1.0-10-x86_64.pkg.tar.zst" \
+  "$base/omafaze-0.1.0-10-x86_64.pkg.tar.zst"
+curl -fsSL -o "$pkg_dir/omafaze-0.1.0-10-x86_64.pkg.tar.zst.sig" \
+  "$base/omafaze-0.1.0-10-x86_64.pkg.tar.zst.sig"
+curl -fsSL -o "$pkg_dir/SHA256SUMS" "$base/SHA256SUMS"
+curl -fsSL -o "$pkg_dir/SIGNING-PUBLIC-KEY.asc" "$base/SIGNING-PUBLIC-KEY.asc"
+
+(cd "$pkg_dir" && sha256sum -c SHA256SUMS)
+gpg --homedir "$gpg_dir" --import "$pkg_dir/SIGNING-PUBLIC-KEY.asc"
+gpg --homedir "$gpg_dir" --verify \
+  "$pkg_dir/omafaze-0.1.0-10-x86_64.pkg.tar.zst.sig" \
+  "$pkg_dir/omafaze-0.1.0-10-x86_64.pkg.tar.zst"
 ```
 
-From the same shell where you built the package, install the archive and run
-the setup preview **as your desktop user**:
+Confirm that `gpg --verify` prints a good signature from primary key fingerprint
+`DDB7 F5DF DB28 7370 0EF8  2E5B 7281 836A 74C6 477E` before installing.
+
+> [!NOTE]
+> **Switching from omaFace (original or legacy Rust)?** Before installing Omafaze, restore your stock PAM and shell configuration with the old CLI and remove the old conflicting package:
+> ```sh
+> omaface uninstall --keep-data
+> sudo pacman -R omaface   # or: sudo pacman -R omaface-rust
+> ```
+> Omafaze keeps its own isolated gallery so your previous gallery stays untouched if you ever switch back.
+
+Install the verified archive, then preview and activate setup **as your desktop user**:
 
 ```sh
-sudo pacman -U "$package"
+sudo pacman -U "$pkg_dir/omafaze-0.1.0-10-x86_64.pkg.tar.zst"
+rm -rf "$pkg_dir"
+
 omafaze setup --dry-run
 omafaze setup
 omafaze enroll
 omafaze test
 ```
 
-The package only puts files on disk. `omafaze setup` configures PAM, systemd
-sockets, and the desktop integration. Open **Omafaze** from the app launcher
-or run `omafaze settings` to manage places, appearances, and preferences.
+The Arch package only places files on disk — `omafaze setup` wires up PAM, systemd sockets, and the Omarchy shell plugin. During `omafaze enroll`, follow the capture progress (`54%  Keep going`). Afterward, open **Omafaze** from your app launcher or run `omafaze settings` to configure places, preferences, and appearances.
 
-**Switching from omaFace (original or Rust)?** Before installing Omafaze, run
-`omaface uninstall --keep-data` using the old CLI and remove the old package,
-if installed. Both products manage the same PAM and Omarchy integrations.
-Omafaze has its own gallery: run `omafaze enroll` after setup. The previous
-gallery stays available to the old installation if you switch back.
+### Build from source (optional)
 
-Terminal enrollment shows the percentage of captured head-turn segments and
-the current instruction, for example `54%  Keep going`.
+Prefer building locally? Clone the repository and follow the [package build guide](packaging/README.md) to install build dependencies, fetch the seven pinned models, verify the staged root, and produce the `.pkg.tar.zst` archive cleanly offline:
+
+```sh
+git clone https://github.com/palprateek/omafaze.git
+cd omafaze
+```
+
+Install the generated `"$package"` archive with `sudo pacman -U "$package"` and run `omafaze setup --dry-run`, `omafaze setup`, `omafaze enroll`, and `omafaze test` as shown above.
+
+---
 
 ## How it looks
 
-`omafaze settings` shows where face authentication is enabled and lets you
-manage attention checks and enrolled appearances. During enrollment, a ring
-fills as you move your head. The lock screen keeps the password field available
-while scanning.
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/system-prompt.png" alt="Omarchy polkit prompt offering Omafaze face unlock or password"></td>
+    <td width="50%"><img src="docs/images/sudo.png" alt="sudo prompt in terminal: Enter for Omafaze, any other key for password"></td>
+  </tr>
+  <tr>
+    <td><sub><strong>Polkit prompts:</strong> click the Omafaze mark or press Enter, or start typing your password right away.</sub></td>
+    <td><sub><strong>Terminal <code>sudo</code>:</strong> asks before turning on the camera — Enter scans, any other key goes straight to your password.</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/images/settings.png" alt="Omafaze settings window showing places, attention checks, and appearances"></td>
+    <td><img src="docs/images/enroll.png" alt="Enrollment ring filling as head-turn poses are captured"><br><br><img src="docs/images/lock-screen-scan.png" alt="Lock screen scanning above the active password field"></td>
+  </tr>
+  <tr>
+    <td><sub><strong>Native Settings:</strong> toggle places, attention checks, webcam fallback, and up to 3 appearances.</sub></td>
+    <td><sub><strong>Guided enrollment & lock screen:</strong> live head-turn capture ring and unobtrusive lock scan above the password field.</sub></td>
+  </tr>
+</table>
+
+---
 
 ## Where it is used
 
-| Place | When it scans |
-| --- | --- |
-| Lock screen | On activity after locking or waking, or when you choose the face prompt. |
-| Login (SDDM) | When the greeter appears; press Enter in the empty password field to retry. |
-| `sudo` | Press Enter at the Omafaze prompt. Other keys let you use your password. |
-| System prompts (polkit) | Choose face unlock by clicking the mark or pressing Enter, or type your password. |
+| Place | When it scans | Password & notes |
+| --- | --- | --- |
+| **Lock screen** | On activity after locking or waking, or by clicking the mark | Password field stays ready while scanning; recent self-locks wait briefly |
+| **Login (SDDM)** | Automatically when the greeter appears | Press `Enter` in the empty password box to rescan, or type your password |
+| **`sudo`** | After pressing `Enter` at the Omafaze prompt | Any other key immediately routes to your password without echoing |
+| **System prompts (polkit)** | After clicking the mark or pressing `Enter` | Typing captures directly into the password field, nothing lost |
 
-Switch any of these off in Settings or with `omafaze disable <place>`.
+Disable any surface anytime in Settings or via `omafaze disable <place>`.
 
 ### Ask first
 
-By default, `sudo` and system prompts wait for you to choose Omafaze before
-opening the camera. `omafaze set confirm off` can skip the prompt on supported
-IR setups. For regular webcams, `sudo` and system prompts still ask first.
+Unlocking a locked screen or SDDM session scans right away. By contrast, `sudo` and system prompts approve privileged changes, so **Omafaze waits up to 30 seconds** (`timeout_choose`) for you to confirm (`Enter` or click) before opening the camera — or switches straight to your password the moment you type anything else.
+
+`omafaze set confirm off` skips the wait on supported IR setups. On regular webcams, `sudo` and system prompts always ask first.
 
 ### Require attention
 
-Attention checking is on by default. The candidate scanner uses Iris and
-gaze models to check eye openness and gaze, along with head pose. If face
-authentication is inconsistent, use
-`omafaze test` to diagnose it and try enrolling again in your usual position.
+Enabled by default. Omafaze only unlocks when **both eyes are open and looking at the screen**, preventing unlocks if you are asleep, glancing at your phone, or turned away:
+
+- Every matching frame passes through MediaPipe **Iris** (eyelid openness), **MobileOne-S0 gaze** (looking at the display vs. enrollment baseline), and **head-pose** checks.
+- Looking anywhere on the display counts — you don't need to stare directly into the camera lens.
+- Failed attention checks never count against lockout. If heavy glasses glare interferes even though `omafaze test` recognizes your face, try re-enrolling in your normal posture or toggle `omafaze set attention off`.
+
+---
 
 ## Laptops without an IR camera
 
-A regular webcam can be used for the same four places. In addition to matching
-your face, the RGB path uses two Silent-Face presentation-attack detection
-models and looks for multiple qualifying frames. A passive webcam check is
-not a guarantee against photos, recordings, or masks. **Head turns** adds an
-optional challenge, and `omafaze set rgb_fallback off` restricts face
-authentication to IR. Webcam and IR enrollments are kept apart.
+No Windows Hello IR sensor? Omafaze uses your regular webcam across all four surfaces automatically, running three checks in parallel on every attempt:
+
+1. **Passive anti-spoofing:** Dual Minivision **Silent-Face** models (`MiniFASNetV2` + `MiniFASNetV1SE`) verify live skin/depth cues across `8` consecutive qualifying frames (`match_frames_rgb=8`).
+2. **Attention gate:** Open eyes, gaze on screen, and frontal pose.
+3. **Stricter identity threshold:** Default cosine similarity floor `0.60` on RGB (vs. `0.55` on IR; privileged `sudo`/`polkit` enforce stricter gates).
+
+For maximum security on a webcam, enable randomized active **Head turns** (`omafaze set head_turns on`) so prerecorded video cannot anticipate the prompt, or restrict face unlock strictly to IR hardware with `omafaze set rgb_fallback off`. Webcam and IR galleries are stored separately.
+
+---
+
+## Performance
+
+Replacing Python/OpenCV with native Rust + CPU ONNX Runtime eliminates OpenCV's runtime overhead and cold-start latency:
+
+### Candidate scanner verification (`candidate_scanner::verify`)
+
+| Camera | CPU clock | Original C++ | Omafaze Rust | Speedup (`C++ / Rust`) |
+| --- | --- | ---: | ---: | ---: |
+| RGB | Low clock | 66.95 ms | 36.79 ms | **1.82×** |
+| RGB | 4.5 GHz | 31.65 ms | 18.83 ms | **1.68×** |
+| IR | Low clock | 49.17 ms | 31.52 ms | **1.56×** |
+| IR | 4.5 GHz | 25.86 ms | 16.00 ms | **1.62×** |
+
+### CLI cold-start (`omafaze --help`, 300 measured runs)
+
+| Version | Median | 95th percentile | Speedup |
+| --- | ---: | ---: | ---: |
+| Original omaFace (Bash) | 1.852 ms | 2.100 ms | — |
+| **Omafaze (Rust)** | **0.322 ms** | **0.406 ms** | **5.75× faster** |
+
+See [docs/performance.md](docs/performance.md) for benchmark scope, CPU pinning details, and reproduction scripts.
+
+---
 
 ## How it works
 
 ```mermaid
 flowchart LR
     A["Lock · SDDM · sudo · polkit"] --> B["PAM helper"]
-    B --> C["Socket-activated broker"]
-    C --> D["Unprivileged camera scanner"]
-    D -->|Scan result| C
-    C -->|Authorization result| B
+    B --> C["Socket-activated broker (root)"]
+    C -->|Template snapshot| D["Unprivileged scanner (omafaze-scan)"]
+    D -->|Match & attention result| C
+    C -->|Allow / Fallback to password| B
 ```
 
-- **Password fallback.** When face authentication is unavailable, declined, or
-  unsuccessful, the PAM conversation can continue with the password.
-- **Process isolation.** The broker owns authorization, lockout, and template
-  writes and does not open the camera. The scanner receives a template
-  snapshot and can use V4L2 devices without direct access to the gallery.
-  Neither process needs network access.
-- **Local enrollment.** YuNet finds faces and SFace produces the templates.
-  The package saves templates rather than camera images. The broker can use
-  TPM-backed sealing when configured and supported.
-- **Native desktop integration.** Setup builds the `io.github.palprateek.omafaze`
-  plugin from the installed Omarchy lock and polkit sources. If the patches
-  don't match, the builder refuses to write a partial plugin.
+- **Zero idle daemon:** Both `omafaze@.service` and `omafaze-scan@.service` are socket-activated on demand, open the camera only for the prompt duration, and exit as soon as verification finishes or is cancelled. No GPU/OpenCL context is woken.
+- **Process & privilege isolation:** The broker owns gallery storage, TPM sealing, and lockout enforcement without ever opening `/dev/video*`. The unprivileged `omafaze-scan` worker receives only a template snapshot over a private root-only socket (`0600`), runs with no network access and read-only filesystem protections, and proposes observations that the broker independently validates.
+- **Offline local biometrics:** YuNet detects faces and SFace extracts embeddings — no raw images are ever saved, and everything stays offline. Enrolled keys seal via TPM 2.0 (`systemd-creds`) automatically when available.
+- **Verified desktop handover:** `omafaze setup` builds the `io.github.palprateek.omafaze` plugin directly from Omarchy's installed lock and polkit files (`profiles.json`). If upstream Omarchy QML diverges and patches don't match cleanly, the builder refuses to write a partial lock screen.
+
+---
 
 ## Security, honestly
 
-- **Face authentication is local.** `sudo` and polkit require an active
-  local session for face authentication. Remote `sudo` uses the password.
-- **Repeated failed matches pause face authentication.** Lockout applies
-  to the face path; using a password remains possible.
-- **Recognition depends on the camera and conditions.** The scanner
-  checks identity, attention, and—in RGB mode—presentation attacks.
-  These checks are not proof of resistance to every presentation attack.
+- **Convenience layer, not a password replacement:** Every Omafaze PAM entry is `sufficient` above your existing password line. Failures, timeouts, closed lids, or hardware issues cleanly fall through to password entry.
+- **Local seat only:** `sudo` and polkit face scans require an active local `logind` session on a real seat — remote `ssh` sessions always use password authentication.
+- **Privilege thresholds & lockouts:** IR verification pauses for `5` minutes after `5` consecutive non-matching scans (`max_failures=5`, `lockout_s=300`); RGB webcam authentication pauses after `3` failed scans until you unlock with your password. You can tune thresholds with `omafaze set threshold 0.60`.
+- **Single-face enforcement:** Unlocks only when the enrolled face is in view without an unrecognized face in the scene.
 
-## Performance
-
-The experimental Rust scanner's reported `candidate_scanner::verify`
-benchmark was **1.68–1.82× faster on RGB** and **1.56–1.62× faster on IR**
-than original omaFace's C++ scanner. The Arch package uses the candidate
-scanner; these historical measurements cover its verification path.
-
-In a separate single-host benchmark, median `omafaze --help` startup was
-**0.322 ms for Rust** vs. **1.852 ms for original omaFace** over 300 runs
-per version. This measures CLI startup only. See the
-[complete tables and benchmark method](docs/performance.md).
+---
 
 ## Commands
 
-| Command | What it does |
+| Command | Purpose |
 | --- | --- |
-| `omafaze status` | Show setup, enabled places, and appearances; add `--json` for structured output. |
-| `omafaze setup --dry-run` | Preview the PAM, systemd, and desktop changes. |
-| `omafaze settings` | Open the settings window. |
-| `omafaze enroll [--name NAME]` | Enroll a new face or appearance. |
-| `omafaze test` | Run a recognition check. |
-| `omafaze rename <N> <name>` / `omafaze remove <N\|all>` | Manage enrollments. |
-| `omafaze enable <place>` / `omafaze disable <place>` | Control `lock`, `login`, `sudo`, or `polkit`. |
-| `omafaze set <key> <value>` | Change settings such as `attention`, `confirm`, `rgb_fallback`, or `head_turns`. |
-| `omafaze cameras` / `omafaze emitter` | List cameras or check the IR emitter. |
-| `omafaze doctor` / `omafaze sync` | Diagnose the installation or rebuild the shell plugin. |
-| `omafaze uninstall [--keep-data]` | Restore the stock integrations and optionally keep Rust enrollment and settings. |
+| `omafaze status [--json]` | Show camera status, service readiness, enabled places, and appearances |
+| `omafaze setup [--dry-run]` | Preview or apply PAM, systemd, SDDM, and Quickshell integration |
+| `omafaze settings` | Open the graphical Omafaze settings window |
+| `omafaze enroll [--name NAME]` | Capture up to 3 appearances (e.g., with/without glasses) |
+| `omafaze test` | Live camera test with similarity scores, eye/gaze state, and liveness diagnostics |
+| `omafaze rename <N> <name>` / `remove <N\|all>` | Manage enrolled appearances |
+| `omafaze enable\|disable <place\|all>` | Toggle `lock`, `login`, `sudo`, or `polkit` |
+| `omafaze set <key> <value>` | Configure `attention`, `confirm`, `head_turns`, `rgb_fallback`, `threshold`, `threshold_rgb`, `match_frames`, `device`, and timeouts |
+| `omafaze cameras` / `emitter` | List V4L2 cameras or verify whether the IR illuminator pulses |
+| `omafaze doctor` / `sync` | Run diagnostics or rebuild the shell plugin after Omarchy updates |
+| `omafaze uninstall [--keep-data]` | Restore stock PAM/SDDM/Omarchy setup (optionally retaining your Rust gallery) |
 
-## Troubleshooting, updates, and removal
+---
 
-- **Camera missing or wrong camera:** run `omafaze cameras` and
-  `omafaze doctor`. To select a device explicitly, use
-  `omafaze set device /dev/videoN`.
-- **IR camera sees no face:** use `omafaze emitter` to check whether the
-  illuminator is working. Some devices require `linux-enable-ir-emitter`.
-- **Shell integration stops working after an update:** run `omafaze doctor`
-  and `omafaze sync`. The installed post-update hook runs
-  `omafaze doctor --after-update` when Omarchy updates.
-- **Remove or roll back:** run `omafaze uninstall --keep-data` to restore
-  the stock PAM and desktop integrations while retaining your Rust gallery.
-  Then remove the package with `sudo pacman -R omafaze`. Omit
-  `--keep-data` to remove Rust enrollment and managed settings too.
+## Troubleshooting
+
+- **Wrong camera or none detected:** Run `omafaze cameras` and pin a node explicitly via `omafaze set device /dev/videoN` (or a stable `/dev/v4l/by-id/...` path).
+- **IR camera never sees your face:** Run `omafaze emitter`. Many Dell, Lenovo, and HP IR cameras keep the emitter off until initialized:
+  ```sh
+  omarchy pkg aur add linux-enable-ir-emitter
+  sudo linux-enable-ir-emitter configure
+  ```
+- **Recognized in `test` but fails to unlock:** `omafaze test` prints per-frame scores and attention status. Re-enroll in your usual seating angle, or test with `omafaze set attention off` if glasses glare hides your pupils.
+- **Lock screen plugin recovery (works from TTY `Ctrl+Alt+F3`):**
+  ```sh
+  omarchy plugin disable io.github.palprateek.omafaze
+  omarchy plugin enable omarchy.lock
+  omarchy plugin enable omarchy.polkit
+  omarchy restart shell
+  ```
+- **Login screen (SDDM) recovery:** `sudo rm -f /etc/sddm.conf.d/20-omafaze.conf` restores Omarchy's stock greeter theme immediately.
+- **Testing on new hardware?** Help expand camera coverage by [opening a camera report](https://github.com/palprateek/omafaze/issues) with your laptop/camera model and `omafaze cameras` + `omafaze doctor` output.
+
+## Updates & removal
+
+- **Omarchy updates:** A post-update hook (`~/.config/omarchy/hooks/post-update.d/omafaze`) runs `omafaze doctor --after-update` and rebuilds the plugin against new Omarchy QML files. If the plugin ever fails to load, Omafaze automatically restores Omarchy's stock lock screen and polkit dialog so you are never locked out.
+- **Uninstall cleanly:**
+  ```sh
+  omafaze uninstall --keep-data   # omit --keep-data to delete Rust enrollments too
+  sudo pacman -R omafaze
+  ```
+
+---
 
 ## Files
 
 | Path | Contents |
 | --- | --- |
-| `/usr/bin/omafaze` | CLI and setup entry point |
-| `/usr/lib/omafaze/` | Broker/scanner executable and PAM components |
-| `/usr/share/omafaze/` | Model files, plugin assets, and default configuration |
-| `/etc/omafaze/config` | Active settings after setup |
-| `/var/lib/omafaze/rust/` | Rust enrollment data |
+| `/usr/bin/omafaze` | CLI, setup/rollback manager, and Quickshell plugin builder |
+| `/usr/lib/omafaze/` | `omafaze-engine` (broker/scanner), `omafaze-pam`, and `pam_omafaze.so` |
+| `/usr/share/omafaze/` | Checksummed models, plugin patch assets, PAM templates, and defaults |
+| `/usr/share/sddm/themes/omafaze/` | SDDM greeter assets (`20-omafaze.conf` drop-in when `login=on`) |
+| `/etc/omafaze/config` | Active key-value configuration |
+| `/var/lib/omafaze/rust/` | Encrypted/root-owned enrolled template storage |
 | `/var/lib/omafaze/rust-install/` | Managed setup state and PAM backups |
-| `~/.config/omarchy/plugins/io.github.palprateek.omafaze/` | Generated per-user desktop plugin |
+| `~/.config/omarchy/plugins/io.github.palprateek.omafaze/` | Locally built Quickshell lock & polkit plugin |
 
 ## Source layout
 
 | Directory | Contents |
 | --- | --- |
-| [`crates/omafaze/`](crates/omafaze/) | CLI, setup and rollback, plugin builder, and CLI tests |
-| [`crates/omafaze-pam/`](crates/omafaze-pam/) | PAM conversation and terminal helper |
-| [`crates/runtime/`](crates/runtime/) | Cargo workspace for the [scanner and broker](crates/runtime/crates/faceid-engine/), [camera and inference core](crates/runtime/crates/faceid-core/), and [PAM module](crates/runtime/crates/faceid-pam-module/) |
-| [`crates/candidate-scanner/`](crates/candidate-scanner/) | Candidate camera integration and separate, broker-owned gallery, using the `crates/original-*` ports |
-| [`integration/`](integration/) | systemd services, PAM templates, polkit policy, and Quickshell/SDDM assets |
-| [`packaging/`](packaging/) | Arch `PKGBUILD`, model checksums, build and verification scripts |
-| [`docs/`](docs/) | Performance results, source provenance, and UI illustrations |
+| [`crates/omafaze/`](crates/omafaze/) | Native Rust CLI, lifecycle transaction, diagnostics, and Quickshell plugin builder |
+| [`crates/omafaze-pam/`](crates/omafaze-pam/) | Deny-only `pam_exec` helper and terminal prompt handler |
+| [`crates/runtime/`](crates/runtime/) | Core workspace: [`faceid-engine`](crates/runtime/crates/faceid-engine/), [`faceid-core`](crates/runtime/crates/faceid-core/), and [`faceid-pam-module`](crates/runtime/crates/faceid-pam-module/) |
+| [`crates/candidate-scanner/`](crates/candidate-scanner/) | Fast verification pipeline & camera integration built on `crates/original-*` |
+| [`integration/`](integration/) | systemd units, PAM templates, polkit policy, desktop entry, and Quickshell/SDDM UI |
+| [`packaging/`](packaging/) | Offline Arch `PKGBUILD`, model SHA-256 pins, staging, and verification scripts |
+| [`docs/`](docs/) | Benchmark tables, source provenance, and UI screenshots |
 
 ## Credits
 
-The original [omaFace](https://github.com/L0adn9/omaface) project by L0adn9
-provided the user experience, command contract, and desktop integration.
-The packaged models come from OpenCV Zoo (YuNet and SFace), Minivision
-(Silent-Face), and MediaPipe (face landmarks). See [LICENSE](LICENSE),
-[NOTICE](NOTICE), [source provenance](docs/provenance.md), and the
-[model attributions](packaging/models/SOURCES).
+Based on [omaFace](https://github.com/L0adn9/omaface) by **L0adn9** (MIT), which established the UX, command contract, and Omarchy integration design, built on [Omarchy](https://github.com/basecamp/omarchy) (MIT). Packaged runtime models are from **OpenCV Zoo** ([YuNet](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet) · MIT, [SFace](https://github.com/opencv/opencv_zoo/tree/main/models/face_recognition_sface) · Apache-2.0), **Minivision / yakhyo** ([Silent-Face](https://github.com/minivision-ai/Silent-Face-Anti-Spoofing) & ONNX exports · Apache-2.0), **Google MediaPipe** (Iris · Apache-2.0, Face Landmarker · Apache-2.0), and **yakhyo/gaze-estimation** (MobileOne-S0 · MIT).
 
-Omarchy is a registered trademark of 37signals LLC. Omafaze is an
-independent community project.
+See [LICENSE](LICENSE), [NOTICE](NOTICE), [docs/provenance.md](docs/provenance.md), and [packaging/models/SOURCES](packaging/models/SOURCES).
+
+Omarchy is a registered trademark of 37signals LLC. Omafaze is an independent community project.

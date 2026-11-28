@@ -1,6 +1,6 @@
 //! Deny-only `pam_exec` client for the Omafaze broker socket.
 //! Wire contract from `engine/omaface-pam.c` (MIT, copyright 2026 L0adn9);
-//! password and remote-session checks informed by `better_face` (MIT).
+//! password and remote-session checks (MIT, copyright 2026 Prateek).
 
 #![forbid(unsafe_code)]
 
