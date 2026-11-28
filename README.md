@@ -36,8 +36,8 @@ This repository provides source for building an Arch package. Clone it, then fol
 fetch the pinned models, and build the archive:
 
 ```sh
-git clone https://github.com/palprateek/omaface-rust-public.git
-cd omaface-rust-public
+git clone https://github.com/palprateek/ferroface.git
+cd ferroface
 ```
 
 From the same shell where you built the package, install the archive and run
