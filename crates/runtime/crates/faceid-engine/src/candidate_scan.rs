@@ -17,8 +17,8 @@ use faceid_core::pipeline::{
 };
 use faceid_core::protocol::{Choice, Reply, Status as ProductStatus, Verdict};
 use faceid_core::{Error, Result};
-use omaface_candidate_scanner::camera::{Source, V4lCapture};
-use omaface_candidate_scanner::{
+use omafaze_candidate_scanner::camera::{Source, V4lCapture};
+use omafaze_candidate_scanner::{
     AttentionVerdict, Camera, Channel as CandidateChannel, Config as DonorConfig, Control,
     Error as CandidateError, Event, Gallery, LivenessFailure, Outcome as DonorOutcome,
     Status as DonorStatus, Stop, Verification, enroll, lanes, verify_scored,
@@ -185,9 +185,9 @@ fn donor_config(cfg: &Config, service: &str, camera: Camera) -> DonorConfig {
 
 pub(crate) fn check_models(dir: &Path) -> Result<()> {
     // RGB with attention loads all candidate models, including RGB PAD.
-    let mut cfg = donor_config(&Config::default(), "omaface-test", Camera::Rgb);
+    let mut cfg = donor_config(&Config::default(), "omafaze-test", Camera::Rgb);
     cfg.attention = true;
-    omaface_candidate_scanner::check_models(dir, cfg)
+    omafaze_candidate_scanner::check_models(dir, cfg)
         .map_err(|_| Error::Model("candidate scanner models failed to load".into()))
 }
 
@@ -360,7 +360,7 @@ mod tests {
     fn verification(outcome: DonorOutcome, score: Option<f64>) -> Verification {
         Verification {
             outcome,
-            strike: omaface_candidate_scanner::Strike::Unchanged,
+            strike: omafaze_candidate_scanner::Strike::Unchanged,
             score,
         }
     }

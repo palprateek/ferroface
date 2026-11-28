@@ -1,6 +1,6 @@
 //! Direct TFLite flatbuffer compiler and AVX2+FMA NHWC executor for `iris_landmark.tflite`.
 
-use omaface_original_frame::cnn::{
+use omafaze_original_frame::cnn::{
     Activation, FastPool, PackedConv1x1, PackedConvKxK, PackedDwConv, decode_f32_bytes,
     pack_dw_blocked8, pack_weights_co_k, run_add_act, run_channel_pad_right, run_conv_kxk,
     run_dw_conv, run_gemm_act, run_maxpool2x2,

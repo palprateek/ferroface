@@ -4,8 +4,8 @@
 use faceid_core::attention::{AttentionModel, AttentionSignals, SUMS};
 use faceid_core::frame::Grey;
 use faceid_core::geometry::{Face as MeshFace, Rect};
-use omaface_original_frame::Frame;
-use omaface_original_recognition::Face;
+use omafaze_original_frame::Frame;
+use omafaze_original_recognition::Face;
 use ort::environment::Environment;
 use std::path::Path;
 

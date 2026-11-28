@@ -190,17 +190,17 @@ impl Config {
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => String::new(),
             Err(e) => return Err(e.into()),
         };
-        Self::parse_impl(&text, cfg!(feature = "omaface-compat"))
+        Self::parse_impl(&text, cfg!(feature = "omafaze-compat"))
     }
 
     pub fn parse(text: &str) -> Result<Self> {
         Self::parse_impl(text, false)
     }
 
-    fn parse_impl(text: &str, omaface: bool) -> Result<Self> {
+    fn parse_impl(text: &str, omafaze: bool) -> Result<Self> {
         let mut cfg = Self::default();
         for (lineno, line) in text.lines().enumerate() {
-            let line = if omaface {
+            let line = if omafaze {
                 line.split('#').next().unwrap_or_default()
             } else {
                 line
@@ -261,7 +261,7 @@ impl Config {
                 }
             }
         }
-        if omaface {
+        if omafaze {
             // The compatibility package must not weaken the original's
             // model/active-seat requirements. Preserve the donor's extra
             // privileged score floors, including after `set threshold`.
@@ -360,7 +360,7 @@ impl Config {
     /// Seconds allowed for a scan at a given PAM service.
     pub fn timeout_for(&self, service: &str) -> u32 {
         match service {
-            "sddm" if cfg!(feature = "omaface-compat") => self.timeout_login_s,
+            "sddm" if cfg!(feature = "omafaze-compat") => self.timeout_login_s,
             "sudo" => self.timeout_sudo_s,
             "polkit-1" => self.timeout_polkit_s,
             _ => self.timeout_lock_s,
@@ -370,7 +370,7 @@ impl Config {
     /// Is face auth enabled for the service that is asking?
     pub fn enabled_for(&self, service: &str) -> bool {
         match service {
-            "sddm" if cfg!(feature = "omaface-compat") => self.login,
+            "sddm" if cfg!(feature = "omafaze-compat") => self.login,
             "sudo" => self.sudo,
             "polkit-1" => self.polkit,
             _ => self.lock,
@@ -402,7 +402,7 @@ impl Config {
     /// until Enter or a click on the face mark; typing a password cancels the
     /// scan and goes straight to `pam_unix`.
     pub fn needs_confirmation(&self, service: &str, is_ir: bool) -> bool {
-        if cfg!(feature = "omaface-compat") {
+        if cfg!(feature = "omafaze-compat") {
             return service == "sudo" || (service == "polkit-1" && (self.confirm || !is_ir));
         }
         service == "polkit-1" && self.confirm
@@ -578,7 +578,7 @@ mod tests {
         no_confirm.confirm = false;
         assert_eq!(
             no_confirm.needs_confirmation("polkit-1", false),
-            cfg!(feature = "omaface-compat"),
+            cfg!(feature = "omafaze-compat"),
         );
         assert!(c.require_session, "a local seat is required by default");
         assert!(c.threshold <= c.threshold_sudo && c.threshold_sudo <= c.threshold_polkit);
@@ -662,11 +662,11 @@ mod tests {
         let c = Config::load("/nonexistent/faceid/config").unwrap();
         assert_eq!(
             c,
-            Config::parse_impl("", cfg!(feature = "omaface-compat")).unwrap()
+            Config::parse_impl("", cfg!(feature = "omafaze-compat")).unwrap()
         );
     }
 
-    #[cfg(feature = "omaface-compat")]
+    #[cfg(feature = "omafaze-compat")]
     #[test]
     fn product_config_preserves_login_and_does_not_relax_authentication() {
         let c = Config::parse_impl(
@@ -677,9 +677,9 @@ mod tests {
         )
         .unwrap();
         assert!(c.enabled_for("sddm"));
-        assert!(!c.enabled_for("omaface-lock"));
+        assert!(!c.enabled_for("omafaze-lock"));
         assert_eq!(c.timeout_for("sddm"), 14);
-        assert_eq!(c.timeout_for("omaface-lock"), 6);
+        assert_eq!(c.timeout_for("omafaze-lock"), 6);
         assert!(c.needs_confirmation("sudo", true));
         assert!(!c.needs_confirmation("polkit-1", true));
         assert!(c.needs_confirmation("polkit-1", false));

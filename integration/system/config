@@ -1,13 +1,13 @@
-# omaFace configuration. Change it with `omaface enable|disable|set` or the
-# omaFace settings window (omaface settings); both keep this file valid.
+# Omafaze configuration. Change it with `omafaze enable|disable|set` or the
+# Omafaze settings window (omafaze settings); both keep this file valid.
 
-# Where omaFace is offered. The password always keeps working everywhere.
+# Where Omafaze is offered. The password always keeps working everywhere.
 lock=on
 login=on
 sudo=on
 polkit=on
 
-# Ask first: sudo and system prompts (polkit) wait until you choose omaFace
+# Ask first: sudo and system prompts (polkit) wait until you choose Omafaze
 # (Enter in the terminal, Enter or a click in the dialog) before the camera
 # turns on; anything else uses the password. The lock and login screens scan
 # by themselves. timeout_choose: seconds before falling back to the password.

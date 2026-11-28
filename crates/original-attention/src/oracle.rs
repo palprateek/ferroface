@@ -55,14 +55,14 @@ fn attention_gate() {
         String::from_utf8_lossy(&output.stderr)
     );
     let mut fixture = Fixture(&output.stdout);
-    let threads: usize = std::env::var("OMAFACE_TEST_POOL")
+    let threads: usize = std::env::var("OMAFAZE_TEST_POOL")
         .unwrap_or_else(|_| "0".into())
         .parse()
         .unwrap();
     let env = if threads == 0 {
         ort::init().with_name("attention-oracle").build().unwrap()
     } else {
-        omaface_original_recognition::shared_cpu_environment("attention-oracle", threads).unwrap()
+        omafaze_original_recognition::shared_cpu_environment("attention-oracle", threads).unwrap()
     };
     let dir = Path::new("/models");
     let mut attention = Attention::open(&env, dir).unwrap();

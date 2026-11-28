@@ -24,13 +24,13 @@ const PAM_AUTHTOK: c_int = 6;
 const PAM_SERVICE: c_int = 1;
 const PAM_TTY: c_int = 3;
 const PAM_RHOST: c_int = 4;
-const HELPER_NAME: &str = if cfg!(feature = "omaface-compat") {
-    "omaface-pam"
+const HELPER_NAME: &str = if cfg!(feature = "omafaze-compat") {
+    "omafaze-pam"
 } else {
     "faceid-pam"
 };
-const APP_NAME: &str = if cfg!(feature = "omaface-compat") {
-    "omaface"
+const APP_NAME: &str = if cfg!(feature = "omafaze-compat") {
+    "omafaze"
 } else {
     "faceid"
 };
@@ -226,7 +226,7 @@ fn run_scanner(pamh: PamHandle, user: &str, service: &str) -> c_int {
         return PAM_IGNORE;
     };
     let mut command = std::process::Command::new(helper);
-    if cfg!(feature = "omaface-compat") {
+    if cfg!(feature = "omafaze-compat") {
         command.arg("--sudo-consented");
     }
     command

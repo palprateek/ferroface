@@ -1,9 +1,9 @@
 import QtQuick 2.0
 import SddmComponents 2.0
 
-// Omarchy's SDDM theme with omaFace. The greeter starts a face scan on its
+// Omarchy's SDDM theme with Omafaze. The greeter starts a face scan on its
 // own; an empty Enter scans again, a typed password signs in as before.
-// The face check runs inside PAM (omaface-pam in /etc/pam.d/sddm), which skips
+// The face check runs inside PAM (omafaze-pam in /etc/pam.d/sddm), which skips
 // the camera whenever a password was typed.
 Rectangle {
   id: root
@@ -103,8 +103,8 @@ Rectangle {
     }
   }
 
-  // The scanner writes its state to /run/omaface/status; the greeter reads it
-  // while a scan runs (QML_XHR_ALLOW_FILE_READ is set for it in 20-omaface.conf).
+  // The scanner writes its state to /run/omafaze/status; the greeter reads it
+  // while a scan runs (QML_XHR_ALLOW_FILE_READ is set for it in 20-omafaze.conf).
   Timer {
     interval: 150
     repeat: true
@@ -121,7 +121,7 @@ Rectangle {
           root.applyFaceStatus({}, generation)
         }
       }
-      request.open("GET", "file:///run/omaface/status")
+      request.open("GET", "file:///run/omafaze/status")
       request.send()
     }
   }

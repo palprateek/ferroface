@@ -1,6 +1,6 @@
 # Port provenance
 
-- `crates/omaface/src/plugin_port/profiles.json`, the original builder
+- `crates/omafaze/src/plugin_port/profiles.json`, the original builder
   contract, CLI test fixtures, README structure, and the UI imagery in
   [`docs/images/`](images/) are derived from
   [omaFace `3da6ed3`](https://github.com/L0adn9/omaface/tree/3da6ed3b3fca59d735289890d067d6a9498dead8),
@@ -28,13 +28,13 @@
   > SOFTWARE.
 - [`crates/runtime/`](../crates/runtime/) contains a source snapshot of the donor's Cargo
   workspace. Its adjacent license and notice are retained.
-- [`integration/assets/`](../integration/assets/) retains omaFace's plugin and
+- [`integration/assets/`](../integration/assets/) retains Omafaze's plugin and
   SDDM/launcher assets. See the original [`NOTICE`](../NOTICE) for Omarchy
   attribution; the staged greeter's password caption follows the donor's
-  design. [`crates/omaface-pam/`](../crates/omaface-pam/) adapts the original executable's
+  design. [`crates/omafaze-pam/`](../crates/omafaze-pam/) adapts the original executable's
   protocol and the donor's password and session checks.
 - The [`candidate-scanner`](../crates/candidate-scanner/) and
-  `original-*` crates come from the separate omaFace Rust port at
+  `original-*` crates come from the separate Omafaze port at
   `8b9223b`, which uses the original omaFace C++ scanner at `3da6ed3`
   as its behavior reference. Their model hashes are recorded in
   [`SHA256SUMS.candidate`](../packaging/models/SHA256SUMS.candidate).

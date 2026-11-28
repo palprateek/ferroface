@@ -12,11 +12,11 @@ mod broker;
 mod candidate_gallery;
 #[cfg(feature = "candidate-scanner")]
 mod candidate_scan;
-#[cfg(feature = "omaface-compat")]
+#[cfg(feature = "omafaze-compat")]
 mod product_camera;
-#[cfg(feature = "omaface-compat")]
+#[cfg(feature = "omafaze-compat")]
 mod product_enroll;
-#[cfg(feature = "omaface-compat")]
+#[cfg(feature = "omafaze-compat")]
 mod product_gallery;
 mod scanner;
 mod wire;
@@ -63,11 +63,11 @@ fn main() {
             Ok(2)
         }
     };
-    #[cfg(feature = "omaface-compat")]
+    #[cfg(feature = "omafaze-compat")]
     let code = product_gallery::dispatch(&args)
         .or_else(|| product_camera::dispatch(&args))
         .unwrap_or_else(fallback);
-    #[cfg(not(feature = "omaface-compat"))]
+    #[cfg(not(feature = "omafaze-compat"))]
     let code = fallback();
     match code {
         Ok(c) => std::process::exit(c),

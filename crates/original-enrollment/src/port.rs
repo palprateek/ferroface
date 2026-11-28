@@ -3,7 +3,7 @@
 mod gallery;
 
 pub use gallery::{Appearance, Gallery, GalleryError};
-use omaface_original_scorer::{Camera, Embedding};
+use omafaze_original_scorer::{Camera, Embedding};
 use serde::{Deserialize, Serialize};
 use std::f64::consts::PI;
 use std::time::Duration;

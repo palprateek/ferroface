@@ -1,6 +1,6 @@
 use super::{Error, Input, LivenessFailure as Failure, Measurements, Outcome, Status, separation};
-use omaface_original_attention::head_pose;
-use omaface_original_recognition::Face;
+use omafaze_original_attention::head_pose;
+use omafaze_original_recognition::Face;
 use std::time::Duration;
 
 const SETTLE: Duration = Duration::from_secs(5);

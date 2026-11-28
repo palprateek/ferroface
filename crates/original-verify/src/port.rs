@@ -5,13 +5,13 @@ mod challenge;
 mod models;
 
 pub use models::VerificationModels;
-pub use omaface_original_attention::{Assessment, Verdict};
-pub use omaface_original_scorer::Camera;
+pub use omafaze_original_attention::{Assessment, Verdict};
+pub use omafaze_original_scorer::Camera;
 
 use challenge::{Challenge, Progress};
-use omaface_original_frame::Frame;
-use omaface_original_recognition::{Detection, Face};
-use omaface_original_scorer::Match;
+use omafaze_original_frame::Frame;
+use omafaze_original_recognition::{Detection, Face};
+use omafaze_original_scorer::Match;
 use std::time::Duration;
 
 #[cfg(test)]
@@ -437,7 +437,7 @@ impl Scan {
             }
             self.inattentive = self.inattentive.saturating_add(1);
             self.set_status(out, Status::Attention);
-        } else if live.is_some_and(|v| v < omaface_original_attention::RgbLiveness::THRESHOLD) {
+        } else if live.is_some_and(|v| v < omafaze_original_attention::RgbLiveness::THRESHOLD) {
             self.streak = 0;
             self.not_live = self.not_live.saturating_add(1);
             self.set_status(out, Status::NotLive);

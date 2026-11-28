@@ -1,0 +1,17 @@
+[Unit]
+Description=Omafaze broker socket
+Requires=omafaze-scan.socket
+After=omafaze-scan.socket
+
+[Socket]
+ListenStream=/run/omafaze.sock
+SocketUser=root
+SocketGroup=root
+SocketMode=0666
+Accept=yes
+MaxConnections=8
+MaxConnectionsPerSource=4
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target

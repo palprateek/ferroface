@@ -9,7 +9,7 @@ fi
 (( $# <= 1 )) || { echo 'usage: fetch-models.sh [--candidate] [model directory]' >&2; exit 2; }
 here=$(dirname "$(realpath "$0")")
 pins=$here/models
-cache=${1:-${XDG_CACHE_HOME:-$HOME/.cache}/omaface-rust/models}
+cache=${1:-${XDG_CACHE_HOME:-$HOME/.cache}/omafaze/models}
 mkdir -p -- "$cache"
 scratch=$(mktemp -d "$cache/.download.XXXXXX")
 trap 'rm -rf -- "$scratch"' EXIT

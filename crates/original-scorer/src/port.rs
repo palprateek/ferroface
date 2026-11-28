@@ -1,5 +1,5 @@
 //! Offline translation of the original omaFace appearance scorer.
-//! `engine/omaface-engine.cpp` is the behavior reference.
+//! `engine/omafaze-engine.cpp` is the behavior reference.
 
 pub type Embedding = [f32; 128];
 const TOP: usize = 5;

@@ -25,7 +25,7 @@ use faceid_core::{Error, Result, config_path, scan_socket_path};
 use crate::PrintChannel;
 use crate::wire::{self, LineBuffer};
 
-#[cfg(feature = "omaface-compat")]
+#[cfg(feature = "omafaze-compat")]
 mod compat;
 
 /// The client request is tiny; the scanner's status lines are bounded too.
@@ -70,14 +70,14 @@ impl CandidateEvidence {
 }
 
 pub fn serve() -> Result<i32> {
-    #[cfg(feature = "omaface-compat")]
+    #[cfg(feature = "omafaze-compat")]
     return compat::serve();
 
-    #[cfg(not(feature = "omaface-compat"))]
+    #[cfg(not(feature = "omafaze-compat"))]
     serve_donor().map(|_| 0)
 }
 
-#[cfg(not(feature = "omaface-compat"))]
+#[cfg(not(feature = "omafaze-compat"))]
 fn serve_donor() -> Result<()> {
     set_read_timeout(0, FIRST_LINE_TIMEOUT);
     let line = wire::read_line_blocking(MAX_CLIENT_LINE)?;
@@ -126,7 +126,7 @@ fn serve_donor() -> Result<()> {
 
 /// Root may verify on anyone's behalf (sudo/polkit run pam_exec as root). A
 /// user process (Quickshell's PamContext) may only verify itself.
-#[cfg(any(test, not(feature = "omaface-compat")))]
+#[cfg(any(test, not(feature = "omafaze-compat")))]
 fn check_peer(peer: Option<u32>, user: &str) -> Result<()> {
     let peer = peer.ok_or_else(|| Error::Policy("no peer credentials".into()))?;
     if peer == 0 {
@@ -141,7 +141,7 @@ fn check_peer(peer: Option<u32>, user: &str) -> Result<()> {
     }
 }
 
-#[cfg(not(feature = "omaface-compat"))]
+#[cfg(not(feature = "omafaze-compat"))]
 fn reset(
     cfg: &Config,
     peer: Option<u32>,
@@ -181,7 +181,7 @@ fn run_scan(
     client: &mut ClientChannel,
     started: Instant,
 ) -> Result<()> {
-    #[cfg(feature = "omaface-compat")]
+    #[cfg(feature = "omafaze-compat")]
     if mode == Mode::Test && policy::lid_closed() {
         let verdict = Verdict::Unavailable("lid-closed".into());
         publish_verdict(service, user, &verdict, 0.0, cfg);
@@ -247,7 +247,7 @@ fn run_scan(
             Err(e) => return Err(e),
         }
     };
-    #[cfg(feature = "omaface-compat")]
+    #[cfg(feature = "omafaze-compat")]
     if mode == Mode::Verify && !candidate_mode && store.templates.is_empty() {
         return client.emit(&Reply::Verdict(Verdict::NoTemplate));
     }
@@ -276,7 +276,7 @@ fn run_scan(
     let mut last_score = 0.0f32;
     let mut scanning = false;
     let deadline = Instant::now() + RELAY_DEADLINE;
-    #[cfg(feature = "omaface-compat")]
+    #[cfg(feature = "omafaze-compat")]
     let mut consent = {
         let mut c = compat::Consent::new(service, wire::uid_of(user));
         c.attach(&faceid_core::runtime_dir())?;
@@ -312,9 +312,9 @@ fn run_scan(
                 break;
             }
             for line in lines {
-                #[cfg(feature = "omaface-compat")]
+                #[cfg(feature = "omafaze-compat")]
                 consent.control(&line, &mut session)?;
-                #[cfg(not(feature = "omaface-compat"))]
+                #[cfg(not(feature = "omafaze-compat"))]
                 match Request::parse(&line) {
                     Ok(Request::Choose(choice)) => {
                         let _ = session.send(&Request::Choose(choice));
@@ -327,7 +327,7 @@ fn run_scan(
             }
         }
 
-        #[cfg(feature = "omaface-compat")]
+        #[cfg(feature = "omafaze-compat")]
         {
             consent.receive(&mut session)?;
             if consent.cancelled() {
@@ -341,7 +341,7 @@ fn run_scan(
 
         if fds[1].revents & (libc::POLLIN | libc::POLLHUP | libc::POLLERR) != 0 {
             for status in session.read()? {
-                #[cfg(feature = "omaface-compat")]
+                #[cfg(feature = "omafaze-compat")]
                 consent.observe(&status)?;
                 match &status {
                     Status::Score(v) => last_score = *v as f32 / 1000.0,
@@ -356,27 +356,27 @@ fn run_scan(
                     // conversation: the dialog must show a covered camera
                     // instead of a dead password fallback.
                     Status::Covered => publish_state(service, user, "covered", last_score, cfg),
-                    #[cfg(feature = "omaface-compat")]
+                    #[cfg(feature = "omafaze-compat")]
                     Status::Choose => publish_state(service, user, "choose", last_score, cfg),
-                    #[cfg(feature = "omaface-compat")]
+                    #[cfg(feature = "omafaze-compat")]
                     Status::Attention => publish_state(service, user, "attention", last_score, cfg),
-                    #[cfg(feature = "omaface-compat")]
+                    #[cfg(feature = "omafaze-compat")]
                     Status::TurnLeft => publish_state(service, user, "turn-left", last_score, cfg),
-                    #[cfg(feature = "omaface-compat")]
+                    #[cfg(feature = "omafaze-compat")]
                     Status::TurnRight => {
                         publish_state(service, user, "turn-right", last_score, cfg)
                     }
-                    #[cfg(feature = "omaface-compat")]
+                    #[cfg(feature = "omafaze-compat")]
                     Status::TurnCentre => {
                         publish_state(service, user, "turn-back", last_score, cfg)
                     }
                     _ => {}
                 }
-                #[cfg(feature = "omaface-compat")]
+                #[cfg(feature = "omafaze-compat")]
                 {
                     client.emit(&Reply::Status(status))?;
                 }
-                #[cfg(not(feature = "omaface-compat"))]
+                #[cfg(not(feature = "omafaze-compat"))]
                 {
                     let _ = client.emit(&Reply::Status(status));
                 }
@@ -388,7 +388,7 @@ fn run_scan(
     }
 
     let Some(outcome) = session.outcome().cloned() else {
-        #[cfg(feature = "omaface-compat")]
+        #[cfg(feature = "omafaze-compat")]
         if client.closed() {
             publish_state(service, user, "idle", 0.0, cfg);
         }
@@ -400,7 +400,7 @@ fn run_scan(
         audit(service, user, mode, &verdict, started);
         return client.emit(&Reply::Verdict(verdict));
     };
-    #[cfg(feature = "omaface-compat")]
+    #[cfg(feature = "omafaze-compat")]
     let outcome = {
         consent.receive_cancellation()?;
         consent.check_outcome(cfg, outcome)
@@ -445,7 +445,7 @@ fn authorize(
         return outcome.verdict.clone();
     }
     if mode == Mode::Verify {
-        #[cfg(feature = "omaface-compat")]
+        #[cfg(feature = "omafaze-compat")]
         if !cfg.rgb_fallback && !outcome.is_ir {
             return Verdict::Unavailable("ir-required".into());
         }
@@ -496,7 +496,7 @@ fn apply(
             let _ = Lockout::clear_locked(user);
             // A plaintext store loaded while sealed storage is configured is
             // rewritten now, after a real match.
-            if !cfg!(feature = "omaface-compat")
+            if !cfg!(feature = "omafaze-compat")
                 && store.needs_migration
                 && cfg.template_storage != StorageMode::Plain
             {
@@ -505,7 +505,7 @@ fn apply(
             // Aging is off by default until the benchmark proves it; when on,
             // only a frame at least as good as the enrollment frame may move
             // a bounded centroid.
-            if !cfg!(feature = "omaface-compat")
+            if !cfg!(feature = "omafaze-compat")
                 && cfg.template_aging
                 && let Some(age) = &outcome.age
                 && store.age(
@@ -580,7 +580,7 @@ fn write_enrollment(
 
 /// Bound a blocking read. `setsockopt` is ignored when fd 0 is not a socket;
 /// the installed broker always receives the accepted socket as fd 0.
-#[cfg(any(test, not(feature = "omaface-compat")))]
+#[cfg(any(test, not(feature = "omafaze-compat")))]
 fn set_read_timeout(fd: i32, timeout: Duration) {
     let tv = libc::timeval {
         tv_sec: timeout.as_secs() as libc::time_t,
@@ -598,19 +598,19 @@ fn set_read_timeout(fd: i32, timeout: Duration) {
 }
 
 fn publish_state(service: &str, user: &str, state: &str, score: f32, cfg: &Config) {
-    #[cfg(feature = "omaface-compat")]
+    #[cfg(feature = "omafaze-compat")]
     {
         let _ = (user, score, cfg);
         compat::publish_status(service, state);
     }
-    #[cfg(not(feature = "omaface-compat"))]
+    #[cfg(not(feature = "omafaze-compat"))]
     policy::publish_status_for(service, user, state, score, cfg);
 }
 
 fn publish_verdict(service: &str, user: &str, verdict: &Verdict, score: f32, cfg: &Config) {
-    #[cfg(feature = "omaface-compat")]
+    #[cfg(feature = "omafaze-compat")]
     let state = &compat::status_for_verdict(verdict);
-    #[cfg(not(feature = "omaface-compat"))]
+    #[cfg(not(feature = "omafaze-compat"))]
     let state = &wire::verdict_word(verdict);
     publish_state(service, user, state, score, cfg);
 }
@@ -637,11 +637,11 @@ fn mode_word(mode: Mode) -> &'static str {
 /// writes are the broker's only output and go to the same socket on fd 1.
 struct ClientChannel {
     buf: LineBuffer,
-    #[cfg(feature = "omaface-compat")]
+    #[cfg(feature = "omafaze-compat")]
     success: bool,
-    #[cfg(feature = "omaface-compat")]
+    #[cfg(feature = "omafaze-compat")]
     diagnostic: bool,
-    #[cfg(feature = "omaface-compat")]
+    #[cfg(feature = "omafaze-compat")]
     last_status: String,
 }
 
@@ -652,11 +652,11 @@ impl ClientChannel {
         }
         Self {
             buf: LineBuffer::new(),
-            #[cfg(feature = "omaface-compat")]
+            #[cfg(feature = "omafaze-compat")]
             success: false,
-            #[cfg(feature = "omaface-compat")]
+            #[cfg(feature = "omafaze-compat")]
             diagnostic: false,
-            #[cfg(feature = "omaface-compat")]
+            #[cfg(feature = "omafaze-compat")]
             last_status: String::new(),
         }
     }
@@ -677,9 +677,9 @@ impl ClientChannel {
     }
 
     fn emit(&mut self, reply: &Reply) -> Result<()> {
-        #[cfg(feature = "omaface-compat")]
+        #[cfg(feature = "omafaze-compat")]
         return self.emit_compat(reply);
-        #[cfg(not(feature = "omaface-compat"))]
+        #[cfg(not(feature = "omafaze-compat"))]
         self.emit_line(&reply.wire())
     }
 
@@ -687,7 +687,7 @@ impl ClientChannel {
         let mut out = std::io::stdout().lock();
         writeln!(out, "{line}")?;
         out.flush()?;
-        #[cfg(feature = "omaface-compat")]
+        #[cfg(feature = "omafaze-compat")]
         if line == "RESULT ok" {
             self.success = true;
         }

@@ -1,5 +1,5 @@
 [package]
-name = "omaface-original-recognition"
+name = "omafaze-original-recognition"
 version = "0.1.0"
 edition = "2024"
 publish = false
@@ -9,7 +9,7 @@ license = "MIT"
 path = "src/port.rs"
 
 [dependencies]
-omaface-original-frame = { path = "../original-frame" }
-omaface-original-scorer = { path = "../original-scorer" }
+omafaze-original-frame = { path = "../original-frame" }
+omafaze-original-scorer = { path = "../original-scorer" }
 ort = { version = "=2.0.0-rc.15", default-features = false, features = ["std", "load-dynamic", "api-17"] }
 sha2 = "0.10"

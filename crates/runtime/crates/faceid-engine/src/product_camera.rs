@@ -1,4 +1,4 @@
-//! omaFace's stand-alone diagnostics. None can run an authentication scan.
+//! Omafaze's stand-alone diagnostics. None can run an authentication scan.
 
 use std::path::Path;
 use std::time::{Duration, Instant};
@@ -19,7 +19,7 @@ pub(crate) fn dispatch(args: &[String]) -> Option<Result<i32>> {
         "selftest" => selftest(&model_dir()).map(|()| ok()),
         "check-models" => check_models(&model_dir()).map(|()| ok()),
         "backend-id" => {
-            println!("omaface-rust-v1");
+            println!("omafaze-v1");
             Ok(0)
         }
         _ => return None,
@@ -80,7 +80,7 @@ fn cameras() -> Result<i32> {
             .as_ref()
             .is_some_and(|camera| camera.info.path.as_os_str() == node.path.as_os_str())
         {
-            "used by omaFace"
+            "used by Omafaze"
         } else if node.is_ir_candidate() {
             "IR candidate"
         } else {

@@ -3,14 +3,14 @@
 use faceid_core::config::StorageMode;
 use faceid_core::seal::{Sealer, SystemdCredsSealer};
 use faceid_core::store::{protect_payload, publish_private, unprotect_payload};
-use omaface_original_enrollment::{Capture, Gallery, GalleryError};
+use omafaze_original_enrollment::{Capture, Gallery, GalleryError};
 use std::fs::{DirBuilder, File, OpenOptions};
 use std::io::{self, Read};
 use std::os::fd::AsRawFd;
 use std::os::unix::fs::{DirBuilderExt, MetadataExt, OpenOptionsExt};
 use std::path::{Path, PathBuf};
 
-const DIR: &str = "omaface-original-candidate-v1";
+const DIR: &str = "omafaze-original-candidate-v1";
 const MAX_FILE: u64 = 2 * 1024 * 1024;
 
 #[derive(Debug)]
@@ -163,7 +163,7 @@ impl GalleryStore {
     }
 
     fn header(&self) -> String {
-        format!("OMAFACE-ORIGINAL-CANDIDATE-1 {}\n", self.uid)
+        format!("OMAFAZE-ORIGINAL-CANDIDATE-1 {}\n", self.uid)
     }
 
     fn file(&self, path: &Path, lock: bool) -> Result<File, Error> {

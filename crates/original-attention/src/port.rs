@@ -11,12 +11,12 @@ use image::gaze_input;
 use image::pad_input;
 use image::{GazeScratch, Rect, eye_geometry, eye_patch_into, gaze_input_into, pad_input_nhwc};
 use iris::{CompiledIris, IrisWs, compile_iris};
-use omaface_original_frame::{
+use omafaze_original_frame::{
     Frame, FrameError,
     cnn::shared_pool,
     onnx::{OnnxCompiled, OnnxWs, compile_onnx},
 };
-use omaface_original_recognition::Face;
+use omafaze_original_recognition::Face;
 use ort::{environment::Environment, session::Session, value::TensorRef};
 use sha2::{Digest, Sha256};
 use std::{
@@ -376,7 +376,7 @@ fn score_pad_model(
     bounds: Rect,
     name: &'static str,
     scale: f64,
-    pool: Option<&omaface_original_frame::cnn::FastPool>,
+    pool: Option<&omafaze_original_frame::cnn::FastPool>,
 ) -> Result<f32, Error> {
     pad_input_nhwc(frame, bounds, scale, model.net.input_mut(&mut model.ws))?;
     let logits = model.net.run_nhwc_in_place(pool, &mut model.ws);

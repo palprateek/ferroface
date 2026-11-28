@@ -864,8 +864,8 @@ fn late_frames_and_camera_lane_mismatch_fail_before_matching() {
 #[test]
 #[ignore = "run verify.sh with pinned models and the public portrait"]
 fn model_and_gallery_smoke() {
-    use omaface_original_enrollment::Gallery;
-    use omaface_original_recognition::Recognition;
+    use omafaze_original_enrollment::Gallery;
+    use omafaze_original_recognition::Recognition;
     use std::path::Path;
 
     let pixels = Command::new("/oracle").arg("portrait").output().unwrap();
@@ -892,7 +892,7 @@ fn model_and_gallery_smoke() {
     let rgb_group = fixture_group(&mut recognition, &frame, "RGB fixture", false);
     let ir_group = fixture_group(&mut recognition, &grey, "IR fixture", true);
     let payload = format!(
-        r#"{{"schema":"omaface-original-scanner-gallery-v1","appearances":[{rgb_group},{ir_group}]}}"#
+        r#"{{"schema":"omafaze-original-scanner-gallery-v1","appearances":[{rgb_group},{ir_group}]}}"#
     );
     let gallery = Gallery::decode(payload.as_bytes()).unwrap();
     let ir_cfg = Config {

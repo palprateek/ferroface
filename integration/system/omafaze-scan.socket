@@ -1,0 +1,16 @@
+[Unit]
+Description=Omafaze private scanner socket
+PartOf=omafaze.socket
+
+[Socket]
+ListenStream=/run/omafaze-scan.sock
+SocketUser=root
+SocketGroup=root
+SocketMode=0600
+Accept=yes
+MaxConnections=8
+MaxConnectionsPerSource=4
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target

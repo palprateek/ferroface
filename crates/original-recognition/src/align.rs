@@ -1,5 +1,5 @@
 use super::{Error, Frame};
-use omaface_original_frame::{Border, warp_bgr};
+use omafaze_original_frame::{Border, warp_bgr};
 
 // SFace's five-point template and the mean used in OpenCV 5's implementation.
 const DEST: [[f32; 2]; 5] = [

@@ -49,7 +49,7 @@ pub(crate) fn enroll(user: &str, args: &[String]) -> Result<i32> {
             }
             client.event(
                 json!({"type":"done","samples":summary.samples,"appearances":summary.count,"eyes":summary.eyes}),
-                &format!("omaFace: enrolled \"{}\" ({} samples).", summary.name, summary.samples),
+                &format!("Omafaze: enrolled \"{}\" ({} samples).", summary.name, summary.samples),
             )?;
             Ok(0)
         }
@@ -63,7 +63,7 @@ pub(crate) fn enroll(user: &str, args: &[String]) -> Result<i32> {
             if !client.gone() {
                 client.event(
                     json!({"type":"error","message":message}),
-                    &format!("omaFace: {message}"),
+                    &format!("Omafaze: {message}"),
                 )?;
             }
             Ok(1)
@@ -160,7 +160,7 @@ fn capture(user: &str, name: &str, client: &mut Client) -> Result<Summary> {
 #[cfg(feature = "candidate-scanner")]
 fn capture(user: &str, name: &str, client: &mut Client) -> Result<Summary> {
     use crate::candidate_gallery;
-    use omaface_candidate_scanner::{Camera, Gallery};
+    use omafaze_candidate_scanner::{Camera, Gallery};
     use std::time::{SystemTime, UNIX_EPOCH};
 
     if client.gone() {
@@ -393,12 +393,12 @@ impl Client {
             Status::Scanning if !self.sent_start => {
                 self.sent_start = true;
                 #[cfg(feature = "candidate-scanner")]
-                let segments = omaface_candidate_scanner::SEGMENTS;
+                let segments = omafaze_candidate_scanner::SEGMENTS;
                 #[cfg(not(feature = "candidate-scanner"))]
                 let segments = POSES.len();
                 self.event(
                     json!({"type":"start","segments":segments}),
-                    "omaFace: look at the screen, then slowly move your head in a circle.",
+                    "Omafaze: look at the screen, then slowly move your head in a circle.",
                 )?;
                 return Ok(());
             }
@@ -421,7 +421,7 @@ impl Client {
                 frontal,
                 hint,
             } => {
-                const SEGMENTS: usize = omaface_candidate_scanner::SEGMENTS;
+                const SEGMENTS: usize = omafaze_candidate_scanner::SEGMENTS;
                 if !self.ui {
                     let percent = filled.count_ones() * 100 / SEGMENTS as u32;
                     return self.terminal_progress(percent, &hint);

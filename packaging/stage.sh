@@ -33,28 +33,28 @@ done
 
 stage=$work/root
 usr=$stage/usr
-share=$usr/share/omaface
-lib=$usr/lib/omaface
+share=$usr/share/omafaze
+lib=$usr/lib/omafaze
 system=$repo/integration/system
 assets=$repo/integration/assets
 
 cargo=("${CARGO:-cargo}" build --offline --locked --target-dir "$work/target")
-"${cargo[@]}" "${flags[@]}" --manifest-path "$repo/crates/omaface/Cargo.toml" --bin omaface
+"${cargo[@]}" "${flags[@]}" --manifest-path "$repo/crates/omafaze/Cargo.toml" --bin omafaze
 if [[ $profile == release ]] &&
-    LC_ALL=C grep -aFq 'rust/parity/reference.sh' "$work/target/$profile/omaface"; then
+    LC_ALL=C grep -aFq 'rust/parity/reference.sh' "$work/target/$profile/omafaze"; then
     die 'release requires the standalone CLI; the legacy reference runner is still compiled in'
 fi
-"${cargo[@]}" "${flags[@]}" --manifest-path "$repo/crates/omaface-pam/Cargo.toml" --bin omaface-pam
+"${cargo[@]}" "${flags[@]}" --manifest-path "$repo/crates/omafaze-pam/Cargo.toml" --bin omafaze-pam
 "${cargo[@]}" "${flags[@]}" --manifest-path "$repo/crates/runtime/Cargo.toml" \
     -p faceid-engine --no-default-features --features candidate-scanner
 # This must unwind even on release builds: a PAM module panic must not kill sudo.
 "${cargo[@]}" --manifest-path "$repo/crates/runtime/Cargo.toml" \
-    --profile pam -p faceid-pam-module --no-default-features --features omaface-compat
+    --profile pam -p faceid-pam-module --no-default-features --features omafaze-compat
 
-install -Dm0755 "$work/target/$profile/omaface" "$usr/bin/omaface"
-install -Dm0755 "$work/target/$profile/faceid-engine" "$lib/omaface-engine"
-install -Dm0755 "$work/target/$profile/omaface-pam" "$lib/omaface-pam"
-install -Dm0644 "$work/target/pam/libpam_faceid.so" "$lib/pam_omaface.so"
+install -Dm0755 "$work/target/$profile/omafaze" "$usr/bin/omafaze"
+install -Dm0755 "$work/target/$profile/faceid-engine" "$lib/omafaze-engine"
+install -Dm0755 "$work/target/$profile/omafaze-pam" "$lib/omafaze-pam"
+install -Dm0644 "$work/target/pam/libpam_faceid.so" "$lib/pam_omafaze.so"
 
 install -d -m0755 "$share/models"
 for manifest in "${manifests[@]}"; do
@@ -68,23 +68,23 @@ done
 install -Dm0644 "$system/config" "$share/config"
 install -Dm0644 "$assets"/plugin/*.qml "$assets/plugin/manifest.json" -t "$share/plugin"
 install -Dm0644 "$repo/integration"/pam/* -t "$share/pam"
-install -Dm0644 "$assets"/sddm/* -t "$usr/share/sddm/themes/omaface"
-install -Dm0644 "$assets/desktop/omaface.desktop" "$usr/share/applications/omaface.desktop"
-install -Dm0644 "$assets/desktop/omaface.svg" "$usr/share/icons/hicolor/scalable/apps/omaface.svg"
-install -Dm0644 "$system/omaface.policy" "$usr/share/polkit-1/actions/local.omaface.policy"
-install -Dm0644 "$system/omaface.tmpfiles" "$usr/lib/tmpfiles.d/omaface.conf"
-install -Dm0644 "$system/omaface.sysusers" "$usr/lib/sysusers.d/omaface.conf"
-install -Dm0644 "$system/omaface.socket" "$system/omaface-scan.socket" -t "$usr/lib/systemd/system"
+install -Dm0644 "$assets"/sddm/* -t "$usr/share/sddm/themes/omafaze"
+install -Dm0644 "$assets/desktop/omafaze.desktop" "$usr/share/applications/omafaze.desktop"
+install -Dm0644 "$assets/desktop/omafaze.svg" "$usr/share/icons/hicolor/scalable/apps/omafaze.svg"
+install -Dm0644 "$system/omafaze.policy" "$usr/share/polkit-1/actions/local.omafaze.policy"
+install -Dm0644 "$system/omafaze.tmpfiles" "$usr/lib/tmpfiles.d/omafaze.conf"
+install -Dm0644 "$system/omafaze.sysusers" "$usr/lib/sysusers.d/omafaze.conf"
+install -Dm0644 "$system/omafaze.socket" "$system/omafaze-scan.socket" -t "$usr/lib/systemd/system"
 
 render() {
     install -Dm"$1" /dev/null "$3"
     sed 's|@PREFIX@|/usr|g' "$2" >"$3"
 }
-render 0644 "$system/omaface@.service" "$usr/lib/systemd/system/omaface@.service"
-render 0644 "$system/omaface-scan@.service" "$usr/lib/systemd/system/omaface-scan@.service"
+render 0644 "$system/omafaze@.service" "$usr/lib/systemd/system/omafaze@.service"
+render 0644 "$system/omafaze-scan@.service" "$usr/lib/systemd/system/omafaze-scan@.service"
 render 0755 "$system/post-update" "$share/hooks/post-update"
 
-licenses=$usr/share/licenses/omaface-rust
+licenses=$usr/share/licenses/omafaze
 install -Dm0644 "$repo/LICENSE" "$repo/NOTICE" -t "$licenses"
 install -Dm0644 "$pins/SOURCES" "$licenses/MODELS"
 install -Dm0644 "$pins/YUNET-LICENSE" "$pins/GAZE-LICENSE" "$pins/APACHE-2.0" -t "$licenses"

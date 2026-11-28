@@ -13,5 +13,5 @@ crate-type = ["cdylib"]
 [dependencies]
 
 [features]
-# Bridge to the original omaFace socket until the Rust broker takes over.
-omaface-compat = []
+# Use the Omafaze broker and system integration paths.
+omafaze-compat = []

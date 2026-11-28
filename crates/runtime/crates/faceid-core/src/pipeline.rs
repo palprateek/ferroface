@@ -240,7 +240,7 @@ pub fn run<C: Channel>(ctx: &ScanContext<'_>, channel: &mut C) -> Result<Outcome
     let store = ctx.templates;
     let mut report = Report::default();
 
-    let product = if cfg!(feature = "omaface-compat") && crate::test_frame().is_none() {
+    let product = if cfg!(feature = "omafaze-compat") && crate::test_frame().is_none() {
         let (_, selected) = camera::product_cameras(cfg, false);
         let Some(selected) = selected else {
             return finish(channel, Verdict::Unavailable("no-camera".into()), &report);
@@ -264,12 +264,12 @@ pub fn run<C: Channel>(ctx: &ScanContext<'_>, channel: &mut C) -> Result<Outcome
         },
     };
     let is_ir = camera.is_ir;
-    let diagnostic = cfg!(feature = "omaface-compat") && ctx.mode == Mode::Test;
+    let diagnostic = cfg!(feature = "omafaze-compat") && ctx.mode == Mode::Test;
     report.is_ir = is_ir;
     if !is_ir
         && !cfg.rgb_fallback
         && (ctx.mode == Mode::Verify
-            || cfg!(feature = "omaface-compat") && ctx.mode == Mode::Enroll)
+            || cfg!(feature = "omafaze-compat") && ctx.mode == Mode::Enroll)
     {
         return finish(channel, Verdict::Unavailable("ir-required".into()), &report);
     }
@@ -337,7 +337,7 @@ pub fn run<C: Channel>(ctx: &ScanContext<'_>, channel: &mut C) -> Result<Outcome
                     // the PAM conversation at the password.
                     drop(capture);
                     if may_retry_covered(confirming, covered_retries)
-                        && (!cfg!(feature = "omaface-compat") || service == "polkit-1")
+                        && (!cfg!(feature = "omafaze-compat") || service == "polkit-1")
                     {
                         covered_retries += 1;
                         eprintln!(
@@ -376,7 +376,7 @@ pub fn run<C: Channel>(ctx: &ScanContext<'_>, channel: &mut C) -> Result<Outcome
         break capture;
     };
     let ir_in_stream = capture.is_ir();
-    if cfg!(feature = "omaface-compat") && ir_in_stream != is_ir {
+    if cfg!(feature = "omafaze-compat") && ir_in_stream != is_ir {
         // Consent and template selection used the probed lane. A driver
         // negotiating a different kind must not silently change those rules.
         return finish(
@@ -453,7 +453,7 @@ pub fn run<C: Channel>(ctx: &ScanContext<'_>, channel: &mut C) -> Result<Outcome
 
     let deadline = Instant::now() + Duration::from_secs(scan_timeout(ctx) as u64);
     let required = if ir_in_stream {
-        let floor = if cfg!(feature = "omaface-compat") && cfg.attention {
+        let floor = if cfg!(feature = "omafaze-compat") && cfg.attention {
             3
         } else {
             1
@@ -572,7 +572,7 @@ pub fn run<C: Channel>(ctx: &ScanContext<'_>, channel: &mut C) -> Result<Outcome
             }
         }
 
-        if cfg!(feature = "omaface-compat")
+        if cfg!(feature = "omafaze-compat")
             && ctx.mode == Mode::Enroll
             && last_preview.is_none_or(|t| t.elapsed() >= Duration::from_millis(330))
         {
@@ -634,7 +634,7 @@ pub fn run<C: Channel>(ctx: &ScanContext<'_>, channel: &mut C) -> Result<Outcome
             continue;
         }
         let face = &faces[0];
-        if !cfg!(feature = "omaface-compat")
+        if !cfg!(feature = "omafaze-compat")
             && ctx.mode == Mode::Enroll
             && last_preview.is_none_or(|t| t.elapsed() >= Duration::from_millis(500))
         {
@@ -821,7 +821,7 @@ pub fn run<C: Channel>(ctx: &ScanContext<'_>, channel: &mut C) -> Result<Outcome
             let (yaw, _) = crate::geometry::head_pose(face);
             let pose = pose_bucket(yaw, crate::geometry::head_pitch(face));
             let count = pose_counts.entry(pose).or_insert(0);
-            if cfg!(feature = "omaface-compat") && *count >= 4 {
+            if cfg!(feature = "omafaze-compat") && *count >= 4 {
                 continue;
             }
             *count += 1;
@@ -855,7 +855,7 @@ pub fn run<C: Channel>(ctx: &ScanContext<'_>, channel: &mut C) -> Result<Outcome
                 filled: poses_seen.len() as u32,
                 total: 5,
             }))?;
-            if cfg!(feature = "omaface-compat") {
+            if cfg!(feature = "omafaze-compat") {
                 if poses_seen.len() == 5 && pose_counts.get("centre").copied().unwrap_or(0) >= 4 {
                     break;
                 }
@@ -983,7 +983,7 @@ pub fn run<C: Channel>(ctx: &ScanContext<'_>, channel: &mut C) -> Result<Outcome
     }
 
     if ctx.mode == Mode::Enroll {
-        if cfg!(feature = "omaface-compat") {
+        if cfg!(feature = "omafaze-compat") {
             if pose_counts.get("centre").copied().unwrap_or(0) < 4 {
                 return finish(
                     channel,
@@ -1211,9 +1211,9 @@ fn streak_alive(last_match: Option<Instant>) -> bool {
 fn scan_timeout(ctx: &ScanContext<'_>) -> u32 {
     match ctx.mode {
         Mode::Verify => ctx.cfg.timeout_for(ctx.service),
-        Mode::Test if cfg!(feature = "omaface-compat") => 8,
+        Mode::Test if cfg!(feature = "omafaze-compat") => 8,
         Mode::Test => 15,
-        Mode::Enroll if cfg!(feature = "omaface-compat") => 45,
+        Mode::Enroll if cfg!(feature = "omafaze-compat") => 45,
         Mode::Enroll => 20,
     }
 }

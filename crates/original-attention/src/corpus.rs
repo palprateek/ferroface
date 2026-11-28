@@ -1,7 +1,7 @@
 //! Opt-in matched-input evaluation. No per-sample results leave the sandbox.
 
 use super::{Attention, Frame, Lane, RgbLiveness};
-use omaface_original_recognition::{Recognition, shared_cpu_environment};
+use omafaze_original_recognition::{Recognition, shared_cpu_environment};
 use std::collections::{BTreeMap, BTreeSet};
 use std::io::{BufReader, Read, Write};
 use std::path::{Component, Path};

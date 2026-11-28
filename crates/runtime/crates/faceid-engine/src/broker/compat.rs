@@ -1,4 +1,4 @@
-//! The public omaFace protocol. The private scanner keeps its own protocol;
+//! The public Omafaze protocol. The private scanner keeps its own protocol;
 //! only this broker can turn a scanner observation into an auth verdict.
 
 use std::fs::{self, File, OpenOptions, Permissions};
@@ -34,11 +34,11 @@ fn request(line: &str) -> std::result::Result<PublicRequest, &'static str> {
         ["RESET"] => Ok(PublicRequest::Reset),
         ["META", user] if valid_user(user) => Ok(PublicRequest::Metadata((*user).into())),
         ["VERIFY", user, service] if valid_user(user) => match *service {
-            "omaface-lock" | "sddm" | "sudo" | "polkit-1" | "omaface-test" => {
+            "omafaze-lock" | "sddm" | "sudo" | "polkit-1" | "omafaze-test" => {
                 Ok(PublicRequest::Verify {
                     user: (*user).into(),
                     service: (*service).into(),
-                    mode: if *service == "omaface-test" {
+                    mode: if *service == "omafaze-test" {
                         Mode::Test
                     } else {
                         Mode::Verify
@@ -83,7 +83,7 @@ pub(super) fn serve() -> Result<i32> {
                 let cfg = match Config::load(config_path()) {
                     Ok(cfg) => cfg,
                     Err(error) => {
-                        eprintln!("omaface-engine: {error}");
+                        eprintln!("omafaze-engine: {error}");
                         client.emit_line("RESULT error config")?;
                         return Ok(1);
                     }
@@ -418,10 +418,10 @@ impl ClientChannel {
 
 pub(super) fn publish_status(service: &str, state: &str) {
     let service = match service {
-        "omaface-lock" => "lock",
+        "omafaze-lock" => "lock",
         "sddm" => "login",
         "polkit-1" => "polkit",
-        "omaface-test" => "test",
+        "omafaze-test" => "test",
         "sudo" => "sudo",
         _ => return,
     };
@@ -454,13 +454,13 @@ mod tests {
     #[test]
     fn requests_keep_diagnostics_and_control_out_of_authentication() {
         assert!(matches!(
-            request("VERIFY root omaface-test"),
+            request("VERIFY root omafaze-test"),
             Ok(PublicRequest::Verify {
                 mode: Mode::Test,
                 ..
             })
         ));
-        for service in ["omaface-lock", "sddm", "sudo", "polkit-1"] {
+        for service in ["omafaze-lock", "sddm", "sudo", "polkit-1"] {
             assert!(matches!(
                 request(&format!("VERIFY root {service}")),
                 Ok(PublicRequest::Verify {
@@ -505,7 +505,7 @@ mod tests {
     fn peer_and_seat_decisions_use_kernel_identity() {
         assert_eq!(verify_peer(None, "root", false), Err("error no-peer"));
         assert_eq!(
-            verify_peer(Some(0), "omaface-no-such-user-fixture", false),
+            verify_peer(Some(0), "omafaze-no-such-user-fixture", false),
             Err("error unknown-user")
         );
         assert_eq!(verify_peer(Some(1001), "root", false), Err("denied peer"));

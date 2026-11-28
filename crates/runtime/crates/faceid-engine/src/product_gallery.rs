@@ -1,4 +1,4 @@
-//! Native omaFace gallery entry points. Indices name ordered appearances,
+//! Native Omafaze gallery entry points. Indices name ordered appearances,
 //! while the private template labels and compatibility store are Rust-only.
 
 use std::fs::{self, File, OpenOptions};
@@ -75,7 +75,7 @@ pub(crate) fn metadata(user: &str) -> Result<Value> {
     #[cfg(feature = "candidate-scanner")]
     let list = {
         use crate::candidate_gallery;
-        use omaface_candidate_scanner::Camera;
+        use omafaze_candidate_scanner::Camera;
         let store = candidate_gallery::store(&cfg, user)?;
         let gallery = candidate_gallery::read_gallery(&store)?;
         gallery
@@ -191,13 +191,13 @@ fn edit(command: &str, user: &str, args: &[String]) -> Result<i32> {
     let raw = &args[0];
     let index = raw.parse::<usize>().ok().and_then(|i| i.checked_sub(1));
     let Some((index, row)) = index.and_then(|i| rows.get(i).map(|row| (i, row))) else {
-        eprintln!("omaface: no appearance {raw} (have {})", rows.len());
+        eprintln!("omafaze: no appearance {raw} (have {})", rows.len());
         return Ok(1);
     };
     let name = if command == "rename" {
         let name = clean_name(&args[1]);
         if name.is_empty() {
-            eprintln!("omaface: the name is empty");
+            eprintln!("omafaze: the name is empty");
             return Ok(1);
         }
         store.display_names.insert(row.key.clone(), name.clone());
@@ -223,7 +223,7 @@ fn edit(command: &str, user: &str, args: &[String]) -> Result<i32> {
 #[cfg(feature = "candidate-scanner")]
 fn edit(command: &str, user: &str, args: &[String]) -> Result<i32> {
     use crate::candidate_gallery;
-    use omaface_candidate_scanner::GalleryError;
+    use omafaze_candidate_scanner::GalleryError;
 
     crate::require_root()?;
     check_account(user)?;

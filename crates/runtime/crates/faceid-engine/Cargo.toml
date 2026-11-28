@@ -12,7 +12,7 @@ libc.workspace = true
 serde_json.workspace = true
 tempfile = { version = "3", optional = true }
 # Candidate verification path, off by default. See DECISIONS.md ADR-007.
-omaface-candidate-scanner = { path = "../../../candidate-scanner", optional = true }
+omafaze-candidate-scanner = { path = "../../../candidate-scanner", optional = true }
 
 [[bin]]
 name = "faceid-engine"
@@ -22,7 +22,7 @@ path = "src/main.rs"
 # Test-only: enables sandbox path overrides and a JPEG fake camera.
 # NEVER enable this in a packaged/installed binary.
 test-hooks = ["faceid-core/test-hooks"]
-omaface-compat = ["faceid-core/omaface-compat", "dep:tempfile"]
+omafaze-compat = ["faceid-core/omafaze-compat", "dep:tempfile"]
 # Verification through the candidate scanner, inside the existing unprivileged
 # scan process. Off by default; packaging never enables it.
-candidate-scanner = ["omaface-compat", "dep:omaface-candidate-scanner"]
+candidate-scanner = ["omafaze-compat", "dep:omafaze-candidate-scanner"]

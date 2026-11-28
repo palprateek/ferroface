@@ -6,12 +6,12 @@ mod shape;
 
 pub use align::align_crop;
 pub use detect::{Detection, Face, Head, decode_heads};
-use omaface_original_frame::{
+use omafaze_original_frame::{
     Frame, FrameError,
     cnn::shared_pool,
     onnx::{OnnxCompiled, OnnxWs, compile_onnx},
 };
-use omaface_original_scorer::Embedding;
+use omafaze_original_scorer::Embedding;
 use ort::environment::{Environment, GlobalThreadPoolOptions};
 use ort::session::{Session, SessionOutputs};
 use ort::value::TensorRef;
@@ -114,11 +114,11 @@ impl Recognition {
 
     pub fn embed(&mut self, frame: &Frame, face: &Face) -> Result<Embedding, Error> {
         let inv = align::inverse_similarity(&face.landmarks)?;
-        omaface_original_frame::warp_bgr_to_rgb_f32(
+        omafaze_original_frame::warp_bgr_to_rgb_f32(
             frame,
             112,
             inv,
-            omaface_original_frame::Border::Black,
+            omafaze_original_frame::Border::Black,
             1.0,
             false,
             self.recognizer.input_mut(&mut self.recognizer_ws),
@@ -143,7 +143,7 @@ impl Recognition {
 }
 
 #[cfg(test)]
-fn tensor(tensor: omaface_original_frame::Tensor) -> Result<ort::value::Tensor<f32>, Error> {
+fn tensor(tensor: omafaze_original_frame::Tensor) -> Result<ort::value::Tensor<f32>, Error> {
     Ok(ort::value::Tensor::from_array((
         tensor.shape,
         tensor.values,

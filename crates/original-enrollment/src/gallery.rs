@@ -1,13 +1,13 @@
 //! Versioned candidate payload, not a reader or writer for any system gallery.
 
 use super::{CENTER_SAMPLES, Capture, FRONTAL_MAX, Pose, SEGMENTS};
-use omaface_original_scorer::{
+use omafaze_original_scorer::{
     Appearance as ScoreGroup, Camera, Embedding, Match, NonFiniteScore, best_match,
 };
 use serde::ser::SerializeSeq;
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
-const SCHEMA: &str = "omaface-original-scanner-gallery-v1";
+const SCHEMA: &str = "omafaze-original-scanner-gallery-v1";
 const MAX_APPEARANCES: usize = 3;
 const MAX_NAME: usize = 40;
 const MAX_BYTES: usize = 1024 * 1024;

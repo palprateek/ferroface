@@ -96,7 +96,7 @@ fn check_embed(actual: Embedding, expected: &[f32], shared_crop: bool) -> (f32, 
 #[test]
 #[ignore = "run verify.sh to supply read-only models and the C++ oracle"]
 fn original_recognition_gate() {
-    let positive = std::env::var_os("OMAFACE_POSITIVE").is_some();
+    let positive = std::env::var_os("OMAFAZE_POSITIVE").is_some();
     let mut oracle = Command::new("/oracle");
     if positive {
         oracle.arg("positive");
@@ -107,7 +107,7 @@ fn original_recognition_gate() {
         "oracle failed: {}",
         String::from_utf8_lossy(&output.stderr)
     );
-    let threads: usize = std::env::var("OMAFACE_TEST_POOL")
+    let threads: usize = std::env::var("OMAFAZE_TEST_POOL")
         .unwrap_or_else(|_| "0".into())
         .parse()
         .unwrap();

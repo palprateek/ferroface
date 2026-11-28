@@ -28,7 +28,7 @@ use crate::{Error, Result};
 /// size, so a re-export with a different edge fails loudly instead of
 /// silently resizing the wrong way.
 pub const INPUT: u32 = 80;
-/// Silent-Face's two models, each with the crop scale omaFace pairs it with.
+/// Silent-Face's two models, each with the crop scale Omafaze pairs it with.
 pub const MODELS: [(&str, f32); 2] = [("MiniFASNetV2.onnx", 2.7), ("MiniFASNetV1SE.onnx", 4.0)];
 pub const SUMS: &str = "SHA256SUMS.pad";
 /// Index of the "real" class in the three-logit head.

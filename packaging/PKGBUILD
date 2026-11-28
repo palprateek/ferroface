@@ -1,14 +1,13 @@
 # Local-worktree build, entirely offline. Supply the paths documented in README.md.
-pkgname=omaface-rust
+pkgname=omafaze
 pkgver=0.1.0
 pkgrel=8
 pkgdesc='Native Rust face unlock for Omarchy, with password fallback'
 arch=('x86_64')
-url='https://github.com/palprateek/ferroface'
+url='https://github.com/palprateek/omafaze'
 license=('MIT' 'Apache-2.0' 'BSD-3-Clause' 'ISC' 'Unicode-3.0' 'Zlib')
 depends=('glibc' 'gcc-libs' 'onnxruntime-cpu' 'pam' 'polkit' 'sh' 'systemd' 'systemd-libs')
-conflicts=('omaface')
-provides=('omaface')
+conflicts=('omaface' 'omaface-rust')
 makedepends=('clang' 'desktop-file-utils' 'libxml2' 'rust')
 optdepends=('sddm: login screen integration'
             'tpm2-tss: TPM-backed gallery sealing'
@@ -18,10 +17,10 @@ source=()
 
 build() {
     local work="$srcdir/native-stage"
-    : "${OMAFACE_SOURCE_ROOT:?absolute path to the omaface checkout required}"
-    : "${OMAFACE_MODEL_DIR:?absolute path to the pinned model cache required}"
+    : "${OMAFAZE_SOURCE_ROOT:?absolute path to the omafaze checkout required}"
+    : "${OMAFAZE_MODEL_DIR:?absolute path to the pinned model cache required}"
     mkdir -p "$work"
-    bash "$OMAFACE_SOURCE_ROOT/packaging/stage.sh" release "$work" "$OMAFACE_MODEL_DIR"
+    bash "$OMAFAZE_SOURCE_ROOT/packaging/stage.sh" release "$work" "$OMAFAZE_MODEL_DIR"
 }
 
 package() {

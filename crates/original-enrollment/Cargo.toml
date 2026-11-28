@@ -1,5 +1,5 @@
 [package]
-name = "omaface-original-enrollment"
+name = "omafaze-original-enrollment"
 version = "0.1.0"
 edition = "2024"
 publish = false
@@ -9,6 +9,6 @@ license = "MIT"
 path = "src/port.rs"
 
 [dependencies]
-omaface-original-scorer = { path = "../original-scorer" }
+omafaze-original-scorer = { path = "../original-scorer" }
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["float_roundtrip"] }

@@ -2,14 +2,14 @@
 //! broker snapshot; subsequent lines are control messages on the same pipe.
 
 use faceid_core::config::Config as CameraConfig;
-use omaface_candidate_scanner::camera::{Source, V4lCapture};
-use omaface_candidate_scanner::{
+use omafaze_candidate_scanner::camera::{Source, V4lCapture};
+use omafaze_candidate_scanner::{
     Channel, Control, Error, Event, Stop, enroll, verify, verify_with_mesh_eyes,
 };
-use omaface_original_attention::{GazeAxis, Verdict, gaze_axes};
-use omaface_original_enrollment::Gallery;
-use omaface_original_frame::Format;
-use omaface_original_verify::{Camera, Config};
+use omafaze_original_attention::{GazeAxis, Verdict, gaze_axes};
+use omafaze_original_enrollment::Gallery;
+use omafaze_original_frame::Format;
+use omafaze_original_verify::{Camera, Config};
 use std::io::{self, BufRead, Read, Write};
 use std::path::Path;
 use std::sync::mpsc::{self, Receiver, TryRecvError};

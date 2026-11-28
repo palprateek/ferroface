@@ -4,9 +4,9 @@ use faceid_core::{
     dark::{CoverProbe, grid_mean},
     frame::Grey,
 };
-use omaface_original_frame::{Decoder, Format, Frame, Layout};
-use omaface_original_recognition::Face;
-use omaface_original_verify::Camera;
+use omafaze_original_frame::{Decoder, Format, Frame, Layout};
+use omafaze_original_recognition::Face;
+use omafaze_original_verify::Camera;
 use std::time::{Duration, Instant};
 
 use crate::metering::Exposure;

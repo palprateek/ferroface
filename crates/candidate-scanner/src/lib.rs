@@ -6,16 +6,16 @@ pub mod mesh_eyes;
 mod metering;
 
 use camera::{CAPTURE_WAIT, Frames, Qualification, Read, Source};
-pub use omaface_original_attention::Verdict as AttentionVerdict;
-use omaface_original_attention::{Attention, Lane, head_pose};
-pub use omaface_original_enrollment::{Capture, Gallery, GalleryError, SEGMENTS};
-use omaface_original_enrollment::{
+pub use omafaze_original_attention::Verdict as AttentionVerdict;
+use omafaze_original_attention::{Attention, Lane, head_pose};
+pub use omafaze_original_enrollment::{Capture, Gallery, GalleryError, SEGMENTS};
+use omafaze_original_enrollment::{
     Enrollment, EnrollmentError, EyeReading, Observation, Pose, Progress,
 };
-use omaface_original_frame::Frame;
-use omaface_original_recognition::{Face, Recognition, shared_cpu_environment};
-pub use omaface_original_verify::{Camera, Config, LivenessFailure, Outcome, Status, Strike};
-use omaface_original_verify::{
+use omafaze_original_frame::Frame;
+use omafaze_original_recognition::{Face, Recognition, shared_cpu_environment};
+pub use omafaze_original_verify::{Camera, Config, LivenessFailure, Outcome, Status, Strike};
+use omafaze_original_verify::{
     Input, Measurements, MeteringTarget, Scan, Update, VerificationModels,
 };
 use ort::environment::Environment;
@@ -319,20 +319,20 @@ pub fn enroll(
     let mut qualification = Qualification::default();
     let finished_at = loop {
         check_control(channel)?;
-        let remaining = omaface_original_enrollment::LIMIT.saturating_sub(start.elapsed());
+        let remaining = omafaze_original_enrollment::LIMIT.saturating_sub(start.elapsed());
         if remaining.is_zero() {
             break start.elapsed();
         }
         let packet = frames.read_until(remaining)?;
         check_control(channel)?;
         let elapsed = start.elapsed();
-        if elapsed >= omaface_original_enrollment::LIMIT {
+        if elapsed >= omafaze_original_enrollment::LIMIT {
             break elapsed;
         }
         let frame = match packet {
             Read::Frame(frame) if qualification.usable(&frame, cfg.camera) => frame,
             Read::End => break elapsed,
-            Read::Deadline => break omaface_original_enrollment::LIMIT,
+            Read::Deadline => break omafaze_original_enrollment::LIMIT,
             _ => continue,
         };
         let found = recognition.detect(&frame, 0.0).map_err(|_| Error::Models)?;
@@ -378,10 +378,10 @@ pub fn enroll(
         .map_err(Error::Enrollment)
 }
 
-fn enrollment_face(frame: &Frame, face: Face) -> Result<omaface_original_enrollment::Face, Error> {
+fn enrollment_face(frame: &Frame, face: Face) -> Result<omafaze_original_enrollment::Face, Error> {
     let [yaw, pitch] = head_pose(&face).map_err(|_| Error::Models)?;
-    Ok(omaface_original_enrollment::Face {
-        in_view: omaface_original_verify::face_in_view(&face, frame.size()),
+    Ok(omafaze_original_enrollment::Face {
+        in_view: omafaze_original_verify::face_in_view(&face, frame.size()),
         width: face.bounds[2],
         confidence: face.score,
         pose: Pose { yaw, pitch },
@@ -439,7 +439,7 @@ fn inference_runtime() -> Result<Environment, Error> {
         return Ok(env.clone());
     }
     let threads = std::thread::available_parallelism().map_or(1, |n| n.get().min(4));
-    let env = shared_cpu_environment("omaface-candidate", threads).map_err(|_| Error::Models)?;
+    let env = shared_cpu_environment("omafaze-candidate", threads).map_err(|_| Error::Models)?;
     *runtime = Some(env.clone());
     Ok(env)
 }

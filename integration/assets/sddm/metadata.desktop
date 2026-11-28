@@ -1,7 +1,7 @@
 [SddmGreeterTheme]
-Name=omaFace
-Description=Omarchy's terminal-style login with omaFace: look at the screen, or press Enter on the empty field to scan again
-Author=L0adn9
+Name=Omafaze
+Description=Omarchy's terminal-style login with Omafaze: look at the screen, or press Enter on the empty field to scan again
+Author=Prateek, based on omaFace by L0adn9
 Type=sddm-theme
 Version=1.0
 QtVersion=6

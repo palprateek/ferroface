@@ -1,5 +1,5 @@
 use super::{Error, Face, Frame};
-use omaface_original_frame::{Border, warp_bgr, warp_bgr_to_rgb_f32};
+use omafaze_original_frame::{Border, warp_bgr, warp_bgr_to_rgb_f32};
 
 pub(super) fn validate_landmarks(face: &Face) -> Result<(), Error> {
     if face

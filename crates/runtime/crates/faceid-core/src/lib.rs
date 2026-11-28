@@ -31,42 +31,46 @@ mod v4l2;
 use std::fmt;
 use std::path::PathBuf;
 
-pub const PLUGIN_ID: &str = "io.github.palprateek.faceid";
-pub const SOCKET_PATH: &str = if cfg!(feature = "omaface-compat") {
-    "/run/omaface.sock"
+pub const PLUGIN_ID: &str = if cfg!(feature = "omafaze-compat") {
+    "io.github.palprateek.omafaze"
+} else {
+    "io.github.palprateek.faceid"
+};
+pub const SOCKET_PATH: &str = if cfg!(feature = "omafaze-compat") {
+    "/run/omafaze.sock"
 } else {
     "/run/faceid.sock"
 };
 /// Broker-to-scanner socket. Root-only (`0600`), separate from the client
 /// socket so the unprivileged scanner never listens on a public path.
-pub const SCAN_SOCKET_PATH: &str = if cfg!(feature = "omaface-compat") {
-    "/run/omaface-scan.sock"
+pub const SCAN_SOCKET_PATH: &str = if cfg!(feature = "omafaze-compat") {
+    "/run/omafaze-scan.sock"
 } else {
     "/run/faceid-scan.sock"
 };
-pub const CONFIG_PATH: &str = if cfg!(feature = "omaface-compat") {
-    "/etc/omaface/config"
+pub const CONFIG_PATH: &str = if cfg!(feature = "omafaze-compat") {
+    "/etc/omafaze/config"
 } else {
     "/etc/faceid/config"
 };
-pub const STATE_DIR: &str = if cfg!(feature = "omaface-compat") {
-    "/var/lib/omaface"
+pub const STATE_DIR: &str = if cfg!(feature = "omafaze-compat") {
+    "/var/lib/omafaze"
 } else {
     "/var/lib/faceid"
 };
-pub const RUN_DIR: &str = if cfg!(feature = "omaface-compat") {
-    "/run/omaface"
+pub const RUN_DIR: &str = if cfg!(feature = "omafaze-compat") {
+    "/run/omafaze"
 } else {
     "/run/faceid"
 };
 pub const STATUS_PATH: &str = "/run/faceid/status.json";
-pub const PAM_SERVICE: &str = if cfg!(feature = "omaface-compat") {
-    "omaface-lock"
+pub const PAM_SERVICE: &str = if cfg!(feature = "omafaze-compat") {
+    "omafaze-lock"
 } else {
     "faceid-lock"
 };
-const APP_DIR: &str = if cfg!(feature = "omaface-compat") {
-    "omaface"
+const APP_DIR: &str = if cfg!(feature = "omafaze-compat") {
+    "omafaze"
 } else {
     "faceid"
 };
@@ -122,7 +126,7 @@ pub type Result<T> = std::result::Result<T, Error>;
 /// Where installed files live. `/usr` for the package, `/usr/local` for a
 /// git install. The QML plugin is rebuilt with this prefix baked in.
 pub fn prefix() -> PathBuf {
-    if (!cfg!(feature = "omaface-compat") || cfg!(feature = "test-hooks"))
+    if (!cfg!(feature = "omafaze-compat") || cfg!(feature = "test-hooks"))
         && let Ok(p) = std::env::var("FACEID_PREFIX")
     {
         return PathBuf::from(p);
@@ -141,7 +145,7 @@ pub fn prefix() -> PathBuf {
 /// (`faceid probe`) and for development checkouts; the installed service
 /// always uses `<prefix>/share/faceid/models`.
 pub fn model_dir() -> PathBuf {
-    if (!cfg!(feature = "omaface-compat") || cfg!(feature = "test-hooks"))
+    if (!cfg!(feature = "omafaze-compat") || cfg!(feature = "test-hooks"))
         && let Some(path) = std::env::var_os("FACEID_MODEL_DIR")
     {
         return PathBuf::from(path);
@@ -181,7 +185,7 @@ pub fn state_dir() -> PathBuf {
 }
 
 pub fn template_dir() -> PathBuf {
-    if cfg!(feature = "omaface-compat") {
+    if cfg!(feature = "omafaze-compat") {
         state_dir().join("rust")
     } else {
         state_dir()

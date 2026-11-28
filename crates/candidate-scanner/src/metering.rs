@@ -1,9 +1,9 @@
-//! IR exposure policy adapted from `Camera` in omaFace at 3da6ed3 (MIT).
+//! IR exposure policy adapted from `Camera` in Omafaze at 3da6ed3 (MIT).
 //! Feed only usable frames during verification or enrollment. Metering
 //! observations are independent of whether a detection can authenticate.
 
 use faceid_core::meter::{ProductRoi, RoiRect};
-use omaface_original_frame::Frame;
+use omafaze_original_frame::Frame;
 
 const HOLD: u32 = 18;
 
@@ -227,7 +227,7 @@ mod tests {
                 }
             }
         }
-        let mut oracle = Command::new(std::env::var_os("OMAFACE_ROI_REFERENCE").unwrap())
+        let mut oracle = Command::new(std::env::var_os("OMAFAZE_ROI_REFERENCE").unwrap())
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .spawn()

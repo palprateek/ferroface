@@ -1,9 +1,9 @@
 use super::{Camera, Config, Error, Measurements};
-use omaface_original_attention::{Assessment, Attention, Calibration, Lane, RgbLiveness, Verdict};
-use omaface_original_enrollment::Gallery;
-use omaface_original_frame::Frame;
-use omaface_original_recognition::{Detection, Face, Recognition};
-use omaface_original_scorer::Match;
+use omafaze_original_attention::{Assessment, Attention, Calibration, Lane, RgbLiveness, Verdict};
+use omafaze_original_enrollment::Gallery;
+use omafaze_original_frame::Frame;
+use omafaze_original_recognition::{Detection, Face, Recognition};
+use omafaze_original_scorer::Match;
 use ort::environment::Environment;
 use std::path::Path;
 

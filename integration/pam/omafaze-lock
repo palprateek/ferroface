@@ -1,0 +1,5 @@
+#%PAM-1.0
+# Face-only stack for the separate face context. Omarchy owns password PAM.
+auth       sufficient  pam_exec.so quiet @PREFIX@/lib/omafaze/omafaze-pam
+auth       required    pam_deny.so
+account    include     system-local-login

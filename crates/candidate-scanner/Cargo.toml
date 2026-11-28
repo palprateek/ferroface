@@ -1,20 +1,20 @@
 [package]
-name = "omaface-candidate-scanner"
+name = "omafaze-candidate-scanner"
 version = "0.1.0"
 edition = "2024"
 publish = false
 license = "MIT"
 
 [dependencies]
-faceid-core = { path = "../runtime/crates/faceid-core", features = ["omaface-compat"] }
+faceid-core = { path = "../runtime/crates/faceid-core", features = ["omafaze-compat"] }
 libc = "0.2"
-omaface-original-attention = { path = "../original-attention" }
-omaface-original-enrollment = { path = "../original-enrollment" }
-omaface-original-frame = { path = "../original-frame" }
-omaface-original-recognition = { path = "../original-recognition" }
-omaface-original-verify = { path = "../original-verify" }
+omafaze-original-attention = { path = "../original-attention" }
+omafaze-original-enrollment = { path = "../original-enrollment" }
+omafaze-original-frame = { path = "../original-frame" }
+omafaze-original-recognition = { path = "../original-recognition" }
+omafaze-original-verify = { path = "../original-verify" }
 ort = { version = "=2.0.0-rc.15", default-features = false, features = ["std", "load-dynamic", "api-17"] }
 
 [dev-dependencies]
-omaface-original-scorer = { path = "../original-scorer" }
+omafaze-original-scorer = { path = "../original-scorer" }
 tempfile = "3"

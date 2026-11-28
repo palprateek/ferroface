@@ -1,4 +1,4 @@
-# Original omaFace vs. omaFace Rust
+# Original omaFace vs. Omafaze
 
 ## Experimental scanner verification
 
@@ -27,10 +27,10 @@ CLI at [`3da6ed3`](https://github.com/L0adn9/omaface/tree/3da6ed3b3fca59d7352898
 with its PAM support script staged in a temporary prefix, and the native
 CLI extracted from the Rust `0.1.0-6` package.
 
-| `omaface --help` | Runs | Median | 95th percentile |
+| `omafaze --help` | Runs | Median | 95th percentile |
 | --- | ---: | ---: | ---: |
 | Original omaFace | 300 | 1.852 ms | 2.100 ms |
-| omaFace Rust | 300 | 0.322 ms | 0.406 ms |
+| Omafaze | 300 | 0.322 ms | 0.406 ms |
 
 The original median was **5.75×** the Rust median. Each sample measures
 wall-clock time to launch the CLI and wait for successful exit. Both
@@ -40,13 +40,13 @@ do not measure camera capture, model inference, or authentication latency.
 
 ## Reproduce
 
-Use an original omaFace checkout and the `omaface` binary from your
+Use an original omaFace checkout and the `omafaze` binary from your
 [extracted Rust package](../packaging/README.md). No installation or
 camera is needed.
 
 ```bash
-original=/path/to/omaface
-rust_cli=/path/to/extracted/usr/bin/omaface
+original=/path/to/original/omaface
+rust_cli=/path/to/extracted/usr/bin/omafaze
 ref=3da6ed3b3fca59d735289890d067d6a9498dead8
 scratch=$(mktemp -d)
 mkdir -p "$scratch/original/lib/omaface" "$scratch/home"
@@ -72,7 +72,7 @@ for run in range(320):
         subprocess.run(commands[i], stdout=subprocess.DEVNULL, check=True, env=env)
         if run >= 20:
             results[i].append((time.perf_counter_ns() - start) / 1_000_000)
-for label, times in zip(("Original omaFace", "omaFace Rust"), results):
+for label, times in zip(("Original omaFace", "Omafaze"), results):
     print(f"{label}: median={statistics.median(times):.3f} ms, p95={sorted(times)[284]:.3f} ms")
 PY
 ```

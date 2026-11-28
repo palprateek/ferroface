@@ -1,1 +1,1 @@
-auth       sufficient  @PREFIX@/lib/omaface/pam_omaface.so
+auth       sufficient  @PREFIX@/lib/omafaze/pam_omafaze.so

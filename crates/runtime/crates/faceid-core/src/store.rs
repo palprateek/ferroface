@@ -69,7 +69,7 @@ pub struct TemplateStore {
     /// written before the landmarker existed keep loading.
     #[serde(default)]
     pub attention: Option<AttentionBaseline>,
-    /// omaFace display names are not template identifiers. They may be
+    /// Omafaze display names are not template identifiers. They may be
     /// Unicode or duplicates and never participate in matching.
     #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
     pub display_names: std::collections::BTreeMap<String, String>,
@@ -337,13 +337,13 @@ impl TemplateStore {
         } else {
             body
         };
-        #[cfg(feature = "omaface-compat")]
+        #[cfg(feature = "omafaze-compat")]
         {
             // The compatibility store is root-only; user clients can ask the
             // broker for metadata but cannot open plaintext embeddings.
             publish_private(path, &body, may_commit)?;
         }
-        #[cfg(not(feature = "omaface-compat"))]
+        #[cfg(not(feature = "omafaze-compat"))]
         {
             let tmp = parent.join("templates.json.new");
             std::fs::write(&tmp, body)?;
@@ -377,7 +377,7 @@ impl TemplateStore {
             .collect()
     }
 
-    #[cfg(feature = "omaface-compat")]
+    #[cfg(feature = "omafaze-compat")]
     pub fn purge(user: &str) -> Result<()> {
         match std::fs::remove_file(user_path(user)?) {
             Ok(()) => Ok(()),
@@ -629,7 +629,7 @@ fn random_bytes(out: &mut [u8]) -> Result<()> {
 
 /// Protect a versioned payload owned by a separate root-side store. Callers
 /// are responsible for path policy and for validating the decrypted schema.
-#[cfg(feature = "omaface-compat")]
+#[cfg(feature = "omafaze-compat")]
 pub fn protect_payload(body: &[u8], mode: StorageMode, sealer: &dyn Sealer) -> Result<Vec<u8>> {
     match mode {
         StorageMode::Sealed => seal_envelope(body, None, sealer),
@@ -639,7 +639,7 @@ pub fn protect_payload(body: &[u8], mode: StorageMode, sealer: &dyn Sealer) -> R
 }
 
 /// A sealed payload always needs its original key, irrespective of policy.
-#[cfg(feature = "omaface-compat")]
+#[cfg(feature = "omafaze-compat")]
 pub fn unprotect_payload(
     body: Vec<u8>,
     mode: StorageMode,
@@ -656,7 +656,7 @@ pub fn unprotect_payload(
 
 /// Atomically replace a file in a directory whose write access the caller
 /// controls. The callback is the last step before publication.
-#[cfg(feature = "omaface-compat")]
+#[cfg(feature = "omafaze-compat")]
 pub fn publish_private(path: &Path, body: &[u8], may_commit: impl FnOnce() -> bool) -> Result<()> {
     use std::io::Write;
     let parent = path
@@ -674,7 +674,7 @@ pub fn publish_private(path: &Path, body: &[u8], may_commit: impl FnOnce() -> bo
 
 /// Minimal /etc/passwd group lookup without a dependency. Kept tiny because
 /// the alternative is pulling `nix`/`users` into the PAM path just for one gid.
-#[cfg(not(feature = "omaface-compat"))]
+#[cfg(not(feature = "omafaze-compat"))]
 mod users {
     pub struct Info {
         pub gid: u32,
@@ -698,7 +698,7 @@ mod users {
 mod tests {
     use super::*;
 
-    #[cfg(feature = "omaface-compat")]
+    #[cfg(feature = "omafaze-compat")]
     #[test]
     fn cancellation_after_sealing_does_not_publish() {
         let dir = tempfile::tempdir().unwrap();

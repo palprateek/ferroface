@@ -7,9 +7,9 @@ import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
 
-// omaFace settings. Created on demand by Service.qml (omarchy-shell omaface
+// Omafaze settings. Created on demand by Service.qml (omarchy-shell omafaze
 // settings) and destroyed again when closed, so it holds no memory at rest.
-// Every change goes through `pkexec omaface ...`: the shell itself never
+// Every change goes through `pkexec omafaze ...`: the shell itself never
 // writes the root-owned configuration.
 Item {
   id: root
@@ -92,7 +92,7 @@ Item {
   function run(args, okText) {
     if (actionProc.running || enrollProc.running) return
     actionProc.okText = okText || ""
-    actionProc.command = ["pkexec", "@PREFIX@/bin/omaface"].concat(args)
+    actionProc.command = ["pkexec", "@PREFIX@/bin/omafaze"].concat(args)
     actionProc.running = true
   }
 
@@ -103,7 +103,7 @@ Item {
     enrollHint = "Waiting for authorization…"
     enrollPhase = "auth"
     view = "enroll"
-    var args = ["pkexec", "@PREFIX@/bin/omaface", "enroll", "--ui"]
+    var args = ["pkexec", "@PREFIX@/bin/omafaze", "enroll", "--ui"]
     if (appearances.length > 0) args = args.concat(["--name", "Appearance " + (appearances.length + 1)])
     enrollProc.command = args
     enrollProc.stdinEnabled = true
@@ -187,8 +187,8 @@ Item {
     } else if (ev.type === "done") {
       enrollPhase = "done"
       enrollHint = ev.eyes === false
-        ? "omaFace is set up. Your eyes were hard to see (glare?); if it will not unlock, turn off Require attention"
-        : "omaFace is set up"
+        ? "Omafaze is set up. Your eyes were hard to see (glare?); if it will not unlock, turn off Require attention"
+        : "Omafaze is set up"
       refresh()
     } else if (ev.type === "error") {
       enrollPhase = "error"
@@ -231,7 +231,7 @@ Item {
 
   Process {
     id: statusProc
-    command: ["@PREFIX@/bin/omaface", "status", "--json"]
+    command: ["@PREFIX@/bin/omafaze", "status", "--json"]
     stdout: StdioCollector { id: statusOut; waitForEnd: true }
     onExited: {
       try {
@@ -239,7 +239,7 @@ Item {
         root.loaded = true
       } catch (e) {
         root.status = ({})
-        root.say("omaFace is not installed", true)
+        root.say("Omafaze is not installed", true)
       }
     }
   }
@@ -286,7 +286,7 @@ Item {
 
   Process {
     id: testProc
-    command: ["@PREFIX@/bin/omaface", "test", "--json"]
+    command: ["@PREFIX@/bin/omafaze", "test", "--json"]
     stdout: SplitParser { onRead: function(line) { root.handleTestLine(line) } }
     onExited: function(exitCode) {
       if (root.testState === "scanning") {
@@ -302,7 +302,7 @@ Item {
     visible: !root.closing
     anchors { top: true; bottom: true; left: true; right: true }
     color: "transparent"
-    WlrLayershell.namespace: "omaface"
+    WlrLayershell.namespace: "omafaze"
     WlrLayershell.layer: WlrLayer.Overlay
     // Hand the keyboard to the polkit dialog while it asks for a password.
     WlrLayershell.keyboardFocus: root.authPending ? WlrKeyboardFocus.None : WlrKeyboardFocus.Exclusive
@@ -379,7 +379,7 @@ Item {
               spacing: Style.space(3)
 
               Text {
-                text: "omaFace"
+                text: "Omafaze"
                 color: root.foreground
                 font.family: root.fontFamily
                 font.pixelSize: Style.font.heading
@@ -555,7 +555,7 @@ Item {
 
             Button {
               visible: root.status.installed === true && root.appearances.length < root.maxAppearances
-              text: root.appearances.length === 0 ? "Set up omaFace" : "Add another appearance"
+              text: root.appearances.length === 0 ? "Set up Omafaze" : "Add another appearance"
               bordered: true
               foreground: root.accent
               fontFamily: root.fontFamily

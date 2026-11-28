@@ -12,7 +12,7 @@ pub fn read_line_blocking(max: usize) -> Result<String> {
     read_line(max, || Ok(()))
 }
 
-#[cfg(feature = "omaface-compat")]
+#[cfg(feature = "omafaze-compat")]
 pub fn read_first_line(max: usize, timeout: std::time::Duration) -> Result<String> {
     let deadline = std::time::Instant::now() + timeout;
     read_line(max, || {

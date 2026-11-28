@@ -2,7 +2,7 @@ import QtQuick
 import qs.Commons
 import qs.Ui
 
-// One setting in the omaFace window: a title, a line of detail and a switch.
+// One setting in the Omafaze window: a title, a line of detail and a switch.
 // The text column always ends before the switch and wraps, so no title or
 // detail can run underneath it whatever the wording or the screen scale.
 // The switch is controlled: it reports a click (toggled) and the owner

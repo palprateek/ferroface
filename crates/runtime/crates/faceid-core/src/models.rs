@@ -106,7 +106,7 @@ impl Default for AnchorConfig {
 }
 
 fn ort_lib() -> PathBuf {
-    if cfg!(feature = "omaface-compat") && !cfg!(feature = "test-hooks") {
+    if cfg!(feature = "omafaze-compat") && !cfg!(feature = "test-hooks") {
         return PathBuf::from("/usr/lib/libonnxruntime.so");
     }
     std::env::var_os("ORT_DYLIB_PATH")
@@ -634,13 +634,13 @@ pub fn verify_checksums(dir: &Path) -> Result<()> {
         }
         let mut fields = line.split_whitespace();
         let (Some(hex), Some(name)) = (fields.next(), fields.next()) else {
-            if cfg!(feature = "omaface-compat") {
+            if cfg!(feature = "omafaze-compat") {
                 return Err(Error::Model("invalid SHA256SUMS entry".into()));
             }
             continue;
         };
         let name = name.trim_start_matches('*');
-        if cfg!(feature = "omaface-compat")
+        if cfg!(feature = "omafaze-compat")
             && (hex.len() != 64
                 || !hex.bytes().all(|b| b.is_ascii_hexdigit())
                 || name.is_empty()
@@ -665,7 +665,7 @@ pub fn verify_checksums(dir: &Path) -> Result<()> {
             *found |= name == pin;
         }
     }
-    if cfg!(feature = "omaface-compat") {
+    if cfg!(feature = "omafaze-compat") {
         for (found, name) in required.into_iter().zip([YUNET, SFACE]) {
             if !found {
                 return Err(Error::Model(format!("SHA256SUMS has no entry for {name}")));
@@ -682,7 +682,7 @@ pub fn verify_checksums(dir: &Path) -> Result<()> {
 mod tests {
     use super::*;
 
-    #[cfg(feature = "omaface-compat")]
+    #[cfg(feature = "omafaze-compat")]
     #[test]
     fn readiness_and_scanner_require_both_base_pins() {
         let dir = tempfile::tempdir().unwrap();

@@ -1,0 +1,5 @@
+# Shell-readable status, private broker state. Never touch a legacy gallery.
+d /run/omafaze 0755 root root -
+f /run/omafaze/status 0644 root root - {"state":"idle"}
+d /var/lib/omafaze 0755 root root -
+d /var/lib/omafaze/rust 0700 root root -

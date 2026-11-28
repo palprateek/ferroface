@@ -1,6 +1,6 @@
 //! The candidate gallery snapshot the broker hands the scanner.
 //!
-//! The store is a separate, broker-owned format (`omaface-original-candidate-v1`)
+//! The store is a separate, broker-owned format (`omafaze-original-candidate-v1`)
 //! that the product `TemplateStore` never reads or migrates. Only the broker
 //! opens it; the unprivileged scanner receives the encoded snapshot in its job.
 
@@ -8,8 +8,8 @@ use std::path::Path;
 
 use faceid_core::config::{Config, StorageMode};
 use faceid_core::{Error, template_dir};
-use omaface_candidate_scanner::Gallery;
-use omaface_candidate_scanner::broker::{Error as StoreError, GalleryStore};
+use omafaze_candidate_scanner::Gallery;
+use omafaze_candidate_scanner::broker::{Error as StoreError, GalleryStore};
 
 use crate::broker::CandidateEvidence;
 
@@ -37,7 +37,7 @@ pub(crate) fn store_error(error: StoreError) -> Error {
     match error {
         StoreError::Protection(error) => error,
         StoreError::Io(error) => error.into(),
-        StoreError::Gallery(omaface_candidate_scanner::GalleryError::Full) => {
+        StoreError::Gallery(omafaze_candidate_scanner::GalleryError::Full) => {
             Error::Policy("already 3 appearances, remove one first".into())
         }
         _ => Error::Policy("candidate gallery unavailable".into()),
@@ -51,7 +51,7 @@ pub(crate) fn load(cfg: &Config, user: &str) -> Result<Option<CandidateGallery>,
     load_at(&template_dir(), uid, cfg.template_storage)
 }
 
-/// `root` is the private state directory (`/var/lib/omaface/rust`, 0700 root,
+/// `root` is the private state directory (`/var/lib/omafaze/rust`, 0700 root,
 /// already unreachable from the scan user). The store creates its own
 /// dedicated child inside it.
 fn load_at(
@@ -77,7 +77,7 @@ fn load_at(
     if snapshot.len() > MAX_SNAPSHOT {
         return Err("candidate-gallery");
     }
-    let lanes = omaface_candidate_scanner::lanes(&snapshot).map_err(|_| "candidate-gallery")?;
+    let lanes = omafaze_candidate_scanner::lanes(&snapshot).map_err(|_| "candidate-gallery")?;
     // An empty gallery is the same as no enrollment for this user.
     if !lanes.ir && !lanes.rgb {
         return Ok(None);
@@ -100,7 +100,7 @@ mod tests {
     use super::*;
 
     const UID: u32 = 4242;
-    const HEADER: &str = "OMAFACE-ORIGINAL-CANDIDATE-1";
+    const HEADER: &str = "OMAFAZE-ORIGINAL-CANDIDATE-1";
 
     fn root() -> tempfile::TempDir {
         let dir = tempfile::tempdir().unwrap();
@@ -117,7 +117,7 @@ mod tests {
             })
             .collect();
         serde_json::json!({
-            "schema": "omaface-original-scanner-gallery-v1",
+            "schema": "omafaze-original-scanner-gallery-v1",
             "appearances": [{
                 "name": "Fixture",
                 "created": "fixture",
@@ -131,7 +131,7 @@ mod tests {
     }
 
     fn write_gallery(root: &Path, payload: &str) {
-        let dir = root.join("omaface-original-candidate-v1");
+        let dir = root.join("omafaze-original-candidate-v1");
         fs::create_dir_all(&dir).unwrap();
         fs::set_permissions(&dir, fs::Permissions::from_mode(0o700)).unwrap();
         let file = dir.join(format!("{UID}.gallery"));
@@ -174,7 +174,7 @@ mod tests {
             .unwrap()
             .unwrap();
         assert!(gallery.evidence.ir && !gallery.evidence.rgb);
-        let lanes = omaface_candidate_scanner::lanes(gallery.snapshot.as_bytes()).unwrap();
+        let lanes = omafaze_candidate_scanner::lanes(gallery.snapshot.as_bytes()).unwrap();
         assert!(lanes.ir && !lanes.rgb);
     }
 

@@ -99,7 +99,7 @@ struct Node {
 
 fn nodes() -> Result<Vec<Node>> {
     let entries = match std::fs::read_dir(SYSFS) {
-        Err(e) if cfg!(feature = "omaface-compat") && e.kind() == std::io::ErrorKind::NotFound => {
+        Err(e) if cfg!(feature = "omafaze-compat") && e.kind() == std::io::ErrorKind::NotFound => {
             return Ok(Vec::new());
         }
         other => other,

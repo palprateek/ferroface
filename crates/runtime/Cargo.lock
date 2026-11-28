@@ -368,7 +368,7 @@ version = "0.2.0-rc.2"
 dependencies = [
  "faceid-core",
  "libc",
- "omaface-candidate-scanner",
+ "omafaze-candidate-scanner",
  "serde_json",
  "tempfile",
 ]
@@ -731,67 +731,67 @@ dependencies = [
 ]
 
 [[package]]
-name = "omaface-candidate-scanner"
+name = "omafaze-candidate-scanner"
 version = "0.1.0"
 dependencies = [
  "faceid-core",
  "libc",
- "omaface-original-attention",
- "omaface-original-enrollment",
- "omaface-original-frame",
- "omaface-original-recognition",
- "omaface-original-verify",
+ "omafaze-original-attention",
+ "omafaze-original-enrollment",
+ "omafaze-original-frame",
+ "omafaze-original-recognition",
+ "omafaze-original-verify",
  "ort",
 ]
 
 [[package]]
-name = "omaface-original-attention"
+name = "omafaze-original-attention"
 version = "0.1.0"
 dependencies = [
- "omaface-original-frame",
- "omaface-original-recognition",
+ "omafaze-original-frame",
+ "omafaze-original-recognition",
  "ort",
  "sha2",
  "tract-tflite",
 ]
 
 [[package]]
-name = "omaface-original-enrollment"
+name = "omafaze-original-enrollment"
 version = "0.1.0"
 dependencies = [
- "omaface-original-scorer",
+ "omafaze-original-scorer",
  "serde",
  "serde_json",
 ]
 
 [[package]]
-name = "omaface-original-frame"
+name = "omafaze-original-frame"
 version = "0.1.0"
 
 [[package]]
-name = "omaface-original-recognition"
+name = "omafaze-original-recognition"
 version = "0.1.0"
 dependencies = [
- "omaface-original-frame",
- "omaface-original-scorer",
+ "omafaze-original-frame",
+ "omafaze-original-scorer",
  "ort",
  "sha2",
 ]
 
 [[package]]
-name = "omaface-original-scorer"
+name = "omafaze-original-scorer"
 version = "0.1.0"
 
 [[package]]
-name = "omaface-original-verify"
+name = "omafaze-original-verify"
 version = "0.1.0"
 dependencies = [
  "getrandom 0.4.3",
- "omaface-original-attention",
- "omaface-original-enrollment",
- "omaface-original-frame",
- "omaface-original-recognition",
- "omaface-original-scorer",
+ "omafaze-original-attention",
+ "omafaze-original-enrollment",
+ "omafaze-original-frame",
+ "omafaze-original-recognition",
+ "omafaze-original-scorer",
  "ort",
 ]
 

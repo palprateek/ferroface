@@ -11,7 +11,7 @@ version = "0.2.0-rc.2"
 edition = "2024"
 license = "MIT"
 rust-version = "1.92"
-repository = "https://github.com/palprateek/ferroface"
+repository = "https://github.com/palprateek/omafaze"
 
 [workspace.dependencies]
 faceid-core = { path = "crates/faceid-core" }

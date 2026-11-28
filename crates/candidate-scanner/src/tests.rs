@@ -2,10 +2,10 @@ use super::*;
 use crate::broker::GalleryStore;
 use crate::camera::Packet;
 use faceid_core::{config::StorageMode, seal::Sealer};
-use omaface_original_attention::{Assessment, Verdict};
-use omaface_original_frame::Format;
-use omaface_original_recognition::Detection;
-use omaface_original_verify::Measurements;
+use omafaze_original_attention::{Assessment, Verdict};
+use omafaze_original_frame::Format;
+use omafaze_original_recognition::Detection;
+use omafaze_original_verify::Measurements;
 use std::time::Duration;
 use std::{
     collections::VecDeque,
@@ -99,7 +99,7 @@ impl Measurements for Models<'_> {
         &mut self,
         _: &Frame,
         width: f32,
-    ) -> Result<Detection, omaface_original_verify::Error> {
+    ) -> Result<Detection, omafaze_original_verify::Error> {
         self.frames.set(self.frames.get() + 1);
         Ok(Detection::new(
             vec![Face {
@@ -120,8 +120,8 @@ impl Measurements for Models<'_> {
         &mut self,
         _: &Frame,
         _: &Face,
-    ) -> Result<omaface_original_scorer::Match, omaface_original_verify::Error> {
-        Ok(omaface_original_scorer::Match {
+    ) -> Result<omafaze_original_scorer::Match, omafaze_original_verify::Error> {
+        Ok(omafaze_original_scorer::Match {
             score: 0.8,
             appearance: Some(0),
         })
@@ -131,14 +131,14 @@ impl Measurements for Models<'_> {
         _: &Frame,
         _: &Face,
         _: Option<usize>,
-    ) -> Result<Assessment, omaface_original_verify::Error> {
+    ) -> Result<Assessment, omafaze_original_verify::Error> {
         Ok(Assessment {
             verdict: Verdict::Attentive,
             eyes: Some(0.31),
             gaze: Some([0.0; 2]),
         })
     }
-    fn live(&mut self, _: &Frame, _: &Face) -> Result<f32, omaface_original_verify::Error> {
+    fn live(&mut self, _: &Frame, _: &Face) -> Result<f32, omafaze_original_verify::Error> {
         // Qualifying identity alone cannot yield a webcam match.
         Ok(0.4)
     }
@@ -209,7 +209,7 @@ fn corrupt_preflight_is_not_a_closed_shutter() {
 
 #[test]
 fn rgb_pad_and_password_cancel_are_in_the_worker_path() {
-    use omaface_original_verify::LivenessFailure;
+    use omafaze_original_verify::LivenessFailure;
     let mut client = Client::default();
     let count = Cell::new(0);
     let tape = Tape {
@@ -280,7 +280,7 @@ fn fresh(lane: Camera) -> Capture {
                 Duration::from_millis(tick),
                 Observation {
                     count: 1,
-                    face: Some(omaface_original_enrollment::Face {
+                    face: Some(omafaze_original_enrollment::Face {
                         in_view: true,
                         width: 80.0,
                         confidence: 0.99,
@@ -378,7 +378,7 @@ fn sealed_candidate_publication_is_isolated_and_guarded() {
 
     let path = root
         .path()
-        .join("omaface-original-candidate-v1/1000.gallery");
+        .join("omafaze-original-candidate-v1/1000.gallery");
     let mut bytes = fs::read(&path).unwrap();
     assert!(bytes.starts_with(b"FACEID-SEALED-1\n"));
     assert!(!bytes.windows(5).any(|w| w == b"first"));
@@ -416,7 +416,7 @@ fn path_and_storage_policy_refuse_unsafe_inputs() {
         .unwrap();
     let sealed = GalleryStore::open(root.path(), 10, StorageMode::Sealed).unwrap();
     assert!(sealed.snapshot_with(&key).is_err());
-    let path = root.path().join("omaface-original-candidate-v1/10.gallery");
+    let path = root.path().join("omafaze-original-candidate-v1/10.gallery");
     fs::remove_file(&path).unwrap();
     let legacy = root.path().join("faces.yml");
     fs::write(&legacy, b"legacy").unwrap();
@@ -565,13 +565,13 @@ fn isolated_worker() {
         .unwrap();
     assert_eq!(Gallery::decode(&snapshot).unwrap().appearances().len(), 2);
     let bytes = fs::read("/frame.jpg").unwrap();
-    let layout = omaface_original_frame::Layout {
+    let layout = omafaze_original_frame::Layout {
         width: 360,
         height: 360,
         stride: 0,
         format: Format::Mjpeg,
     };
-    let frame = omaface_original_frame::Decoder::default()
+    let frame = omafaze_original_frame::Decoder::default()
         .decode(layout, &bytes, bytes.len())
         .unwrap();
     assert_eq!(frame.size(), (360, 360));
@@ -611,7 +611,7 @@ fn isolated_worker() {
         }
     }
     #[derive(Default)]
-    struct DiagnosticClient(Vec<omaface_original_verify::Diagnostic>);
+    struct DiagnosticClient(Vec<omafaze_original_verify::Diagnostic>);
     impl Channel for DiagnosticClient {
         fn poll(&mut self) -> Control {
             Control::Continue
