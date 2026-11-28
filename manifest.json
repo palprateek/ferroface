@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "io.github.palprateek.omafaze",
+  "name": "Omafaze",
+  "version": "0.1.0-11",
+  "author": "Prateek, based on omaFace by L0adn9",
+  "license": "MIT",
+  "description": "Face authentication for Omarchy's lock screen, login, sudo, and system prompts, with password fallback. Requires manual setup from a signed Arch package.",
+  "kinds": [
+    "service"
+  ],
+  "entryPoints": {
+    "service": "Service.qml"
+  },
+  "homepage": "https://github.com/palprateek/omafaze"
+}

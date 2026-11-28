@@ -31,6 +31,14 @@ It looks and moves like the rest of Omarchy: the lock screen and polkit dialog a
 
 ## Install
 
+**Omarchy Plugin Marketplace:** Omafaze requires manual setup. Start with the signed Arch package below. The repository's marketplace service is inert; enabling it does not activate face unlock or replace Omarchy's lock screen or polkit agent. `omafaze setup` builds the active service from the Omarchy files installed on your machine and requests authorization for system changes.
+
+If you already added the repository with `omarchy plugin add` and have not run Omafaze setup, remove that checkout before following the package instructions. Both use the same plugin ID:
+
+```sh
+omarchy plugin remove io.github.palprateek.omafaze
+```
+
 ### Download the signed Arch package (recommended)
 
 Download `v0.1.0-11` from [GitHub Releases](https://github.com/palprateek/omafaze/releases/latest), then verify its SHA-256 digest and detached PGP signature before installing:
@@ -247,6 +255,7 @@ flowchart LR
 ## Updates & removal
 
 - **Omarchy updates:** A post-update hook (`~/.config/omarchy/hooks/post-update.d/omafaze`) runs `omafaze doctor --after-update` and rebuilds the plugin against new Omarchy QML files. If the plugin ever fails to load, Omafaze automatically restores Omarchy's stock lock screen and polkit dialog so you are never locked out.
+- **Remove a marketplace-only checkout:** If you only added the repository via `omarchy plugin add`, use `omarchy plugin remove io.github.palprateek.omafaze`.
 - **Uninstall cleanly:**
   ```sh
   omafaze uninstall --keep-data   # omit --keep-data to delete Rust enrollments too
