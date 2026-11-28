@@ -1,4 +1,4 @@
-# omaFace Rust
+# Ferroface
 
 Face unlock for [Omarchy](https://omarchy.org/) 4, based on
 [omaFace](https://github.com/L0adn9/omaface). Look at the screen to unlock,
