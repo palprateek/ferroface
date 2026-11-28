@@ -1,0 +1,35 @@
+post_install() {
+  cat <<'MSG'
+==> Omafaze is installed but not switched on yet. As your desktop user (not root), run:
+      omafaze setup --dry-run
+      omafaze setup
+      omafaze enroll
+      omafaze test
+    If migrating from omaFace, run `omaface uninstall --keep-data` and remove the old
+    package first. Your password keeps working everywhere.
+MSG
+}
+
+post_upgrade() {
+  if grep -qE 'pam_omafaze\.so|omafaze-pam' /etc/pam.d/sudo /etc/pam.d/polkit-1 /etc/pam.d/sddm 2>/dev/null; then
+    echo "==> Omafaze updated. Refresh the desktop plugin as your user: omafaze sync"
+  fi
+}
+
+pre_remove() {
+  /usr/bin/omafaze _teardown --keep-data >/dev/null 2>&1 || true
+}
+
+post_remove() {
+  cat <<'MSG'
+==> Omafaze is removed from PAM, systemd sockets, and SDDM; passwords work as before.
+    If you removed the package without running `omafaze uninstall` first, restore Omarchy's
+    stock lock screen and polkit dialog as your desktop user:
+      omarchy plugin disable io.github.palprateek.omafaze
+      omarchy plugin enable omarchy.lock
+      omarchy plugin enable omarchy.polkit
+      omarchy restart shell
+    Enrolled faces and config were kept; remove them if unwanted with:
+      sudo rm -rf /var/lib/omafaze /etc/omafaze
+MSG
+}

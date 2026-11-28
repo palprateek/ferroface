@@ -80,3 +80,16 @@ the new gallery. Existing omaFace templates and settings are not imported.
 To switch back, run `omafaze uninstall --keep-data`, remove the `omafaze`
 package, and reinstall a trusted copy of your previous installation. Each
 product keeps its own gallery.
+
+## AUR packaging
+
+Ready-to-publish AUR package definitions live under `packaging/aur/`:
+
+- `packaging/aur/omafaze-bin/` repackages the signed `x86_64` GitHub release
+  archive with `makepkg` (no Rust/Clang build required for installers).
+- `packaging/aur/omafaze/` builds cleanly from the tagged GitHub source tarball
+  and the seven pinned upstream model URLs.
+
+After refreshing either directory or bumping `pkgrel`, regenerate `.SRCINFO`
+with `makepkg --printsrcinfo > .SRCINFO` before pushing to an AUR repository
+remote (`ssh://aur@aur.archlinux.org/<pkgbase>.git`).

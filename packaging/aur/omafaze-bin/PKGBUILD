@@ -1,0 +1,25 @@
+# Maintainer: Prateek <101188666+palprateek@users.noreply.github.com>
+
+pkgname=omafaze-bin
+pkgver=0.1.0
+pkgrel=11
+pkgdesc='Native Rust face unlock for Omarchy, with password fallback (prebuilt binary)'
+arch=('x86_64')
+url='https://github.com/palprateek/omafaze'
+license=('MIT' 'Apache-2.0' 'BSD-3-Clause' 'ISC' 'Unicode-3.0' 'Zlib')
+depends=('glibc' 'gcc-libs' 'onnxruntime-cpu' 'pam' 'polkit' 'sh' 'systemd' 'systemd-libs')
+provides=('omafaze')
+conflicts=('omafaze' 'omaface' 'omaface-rust')
+optdepends=('sddm: login screen integration'
+            'tpm2-tss: TPM-backed gallery sealing'
+            'linux-enable-ir-emitter: for hardware that requires a separate emitter setup')
+options=('!strip' '!debug')
+install=omafaze.install
+_archive="omafaze-${pkgver}-${pkgrel}-x86_64.pkg.tar.zst"
+noextract=("$_archive")
+source=("$url/releases/download/v${pkgver}-${pkgrel}/$_archive")
+sha256sums=('84b64de57d1a20aac511e4572e90d92ae3a8658e65e885c5512a030226b037cd')
+
+package() {
+    bsdtar --no-same-owner -xf "${srcdir}/$_archive" -C "$pkgdir" usr
+}

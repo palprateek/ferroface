@@ -1,0 +1,64 @@
+# Maintainer: Prateek <101188666+palprateek@users.noreply.github.com>
+
+pkgname=omafaze
+pkgver=0.1.0
+pkgrel=11
+pkgdesc='Native Rust face unlock for Omarchy, with password fallback'
+arch=('x86_64')
+url='https://github.com/palprateek/omafaze'
+license=('MIT' 'Apache-2.0' 'BSD-3-Clause' 'ISC' 'Unicode-3.0' 'Zlib')
+depends=('glibc' 'gcc-libs' 'onnxruntime-cpu' 'pam' 'polkit' 'sh' 'systemd' 'systemd-libs')
+makedepends=('clang' 'desktop-file-utils' 'libxml2' 'rust')
+conflicts=('omaface' 'omaface-rust')
+optdepends=('sddm: login screen integration'
+            'tpm2-tss: TPM-backed gallery sealing'
+            'linux-enable-ir-emitter: for hardware that requires a separate emitter setup')
+options=('!strip' '!debug')
+install=omafaze.install
+source=("$pkgname-$pkgver-$pkgrel.tar.gz::$url/archive/refs/tags/v${pkgver}-${pkgrel}.tar.gz"
+        'https://media.githubusercontent.com/media/opencv/opencv_zoo/main/models/face_detection_yunet/face_detection_yunet_2023mar.onnx'
+        'https://media.githubusercontent.com/media/opencv/opencv_zoo/main/models/face_recognition_sface/face_recognition_sface_2021dec.onnx'
+        'https://github.com/yakhyo/face-anti-spoofing/releases/download/weights/MiniFASNetV2.onnx'
+        'https://github.com/yakhyo/face-anti-spoofing/releases/download/weights/MiniFASNetV1SE.onnx'
+        'https://github.com/yakhyo/mediapipe-face-mesh-onnx/releases/download/weights/face_landmarker_Nx3x256x256.onnx'
+        'https://storage.googleapis.com/mediapipe-assets/iris_landmark.tflite'
+        'https://github.com/yakhyo/gaze-estimation/releases/download/weights/mobileone_s0_gaze.onnx')
+noextract=('face_detection_yunet_2023mar.onnx'
+           'face_recognition_sface_2021dec.onnx'
+           'MiniFASNetV2.onnx'
+           'MiniFASNetV1SE.onnx'
+           'face_landmarker_Nx3x256x256.onnx'
+           'iris_landmark.tflite'
+           'mobileone_s0_gaze.onnx')
+sha256sums=('8828411dfd9491afa9c7e63eedbfa46dcc704ae39167a8dd68c83ffa0b7be24a'
+            '8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4'
+            '0ba9fbfa01b5270c96627c4ef784da859931e02f04419c829e83484087c34e79'
+            'b32929adc2d9c34b9486f8c4c7bc97c1b69bc0ea9befefc380e4faae4e463907'
+            'ebab7f90c7833fbccd46d3a555410e78d969db5438e169b6524be444862b3676'
+            '111795f8703cdeb6d0c68a9f3cc966a0f23f8786bb00f4577a11f461fc4276ac'
+            'd1744d2a09c25f501d39eba4faff47e53ecca8852c5ce19bce8eeac39357521f'
+            '8b4fdc4e3da44733c9a82e7776b411e4a39f94e8e285aee0fc85a548a55f7d9f')
+
+prepare() {
+    cd "$srcdir/$pkgname-$pkgver-$pkgrel"
+    export CARGO_HOME="${CARGO_HOME:-$srcdir/cargo}"
+    local host
+    host=$(rustc -vV | sed -n 's/host: //p')
+    cargo fetch --locked --target "$host" --manifest-path crates/omafaze/Cargo.toml
+    cargo fetch --locked --target "$host" --manifest-path crates/omafaze-pam/Cargo.toml
+    cargo fetch --locked --target "$host" --manifest-path crates/runtime/Cargo.toml
+}
+
+build() {
+    local models="$srcdir/models"
+    local work="$srcdir/native-stage"
+    rm -rf "$models" "$work"
+    mkdir -p "$models" "$work"
+    ln -sf "$srcdir"/*.onnx "$srcdir"/*.tflite "$models/"
+    export CARGO_HOME="${CARGO_HOME:-$srcdir/cargo}"
+    bash "$srcdir/$pkgname-$pkgver-$pkgrel/packaging/stage.sh" release "$work" "$models"
+}
+
+package() {
+    cp -a --no-preserve=ownership -- "$srcdir/native-stage/root/usr" "$pkgdir/"
+}
