@@ -1,0 +1,20 @@
+[package]
+name = "omaface"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT"
+description = "Native Rust omaFace CLI and Omarchy integration"
+
+[[bin]]
+name = "omaface"
+path = "src/main.rs"
+
+[dependencies]
+rustix = { version = "1", features = ["fs", "net", "process"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order", "float_roundtrip", "unbounded_depth"] }
+sha2 = "0.10"
+tempfile = "3"
+
+[workspace]

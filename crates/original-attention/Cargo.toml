@@ -1,0 +1,16 @@
+[package]
+name = "omaface-original-attention"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT"
+
+[lib]
+path = "src/port.rs"
+
+[dependencies]
+omaface-original-frame = { path = "../original-frame" }
+omaface-original-recognition = { path = "../original-recognition" }
+ort = { version = "=2.0.0-rc.15", default-features = false, features = ["std", "load-dynamic", "api-17"] }
+sha2 = "0.10"
+tract-tflite = "=0.23.10"

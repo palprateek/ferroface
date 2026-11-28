@@ -1,0 +1,9 @@
+[package]
+name = "omaface-original-scorer"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license = "MIT"
+
+[lib]
+path = "src/port.rs"

@@ -1,0 +1,39 @@
+[workspace]
+members = [
+  "crates/faceid-core",
+  "crates/faceid-engine",
+  "crates/faceid-pam-module",
+]
+resolver = "3"
+
+[workspace.package]
+version = "0.2.0-rc.2"
+edition = "2024"
+license = "MIT"
+rust-version = "1.92"
+repository = "https://github.com/palprateek/omaface-rust-public"
+
+[workspace.dependencies]
+faceid-core = { path = "crates/faceid-core" }
+libc = "0.2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+# ONNX Runtime is dlopen()ed at runtime, never linked. Arch ships
+# libonnxruntime.so; ORT_DYLIB_PATH can point at another build.
+ort = { version = "=2.0.0-rc.15", default-features = false, features = ["std", "load-dynamic", "api-17"] }
+v4l = "0.14"
+jpeg-decoder = "0.3"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
+panic = "abort"
+
+# The PAM conversation module must unwind: a panic in a loaded module would
+# abort sudo, so `catch_unwind` turns it into PAM_IGNORE instead. Build this
+# artifact with `cargo build --profile pam -p faceid-pam-module`.
+[profile.pam]
+inherits = "release"
+panic = "unwind"

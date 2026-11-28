@@ -1,0 +1,1 @@
+auth       sufficient  @PREFIX@/lib/omaface/pam_omaface.so

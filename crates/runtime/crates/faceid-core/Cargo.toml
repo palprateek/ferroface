@@ -1,0 +1,25 @@
+[package]
+name = "faceid-core"
+description = "Offline face verification core for FaceID (V4L2, ONNX, policy, protocol)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+libc.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+ort.workspace = true
+v4l.workspace = true
+jpeg-decoder.workspace = true
+aes-gcm = "0.10"
+tempfile = { version = "3", optional = true }
+
+[features]
+# Test-only: enables sandbox path overrides and a JPEG fake camera.
+# NEVER enable this in a packaged/installed binary.
+test-hooks = []
+# Installed paths and configuration/prompt behavior for the omaFace port.
+omaface-compat = ["dep:tempfile"]

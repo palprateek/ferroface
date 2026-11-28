@@ -1,0 +1,3 @@
+#!/bin/sh
+# Omarchy copies this hook to the per-user hook directory on explicit setup.
+exec @PREFIX@/bin/omaface doctor --after-update

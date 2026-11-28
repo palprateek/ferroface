@@ -1,0 +1,41 @@
+FaceID is an independent community project. It is not affiliated with or
+endorsed by 37signals LLC, the Omacom Foundation, or the Omarchy project.
+"Omarchy" is a trademark of 37signals LLC.
+
+Third-party works used at runtime (models are downloaded separately and
+pinned by SHA-256 in models/SHA256SUMS, models/SHA256SUMS.attention and
+models/SHA256SUMS.pad):
+
+  OpenCV Zoo — YuNet face detector (MIT)
+    https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet
+  OpenCV Zoo — SFace face recognizer (Apache-2.0)
+    https://github.com/opencv/opencv_zoo/tree/main/models/face_recognition_sface
+  yakhyo/mediapipe-face-mesh-onnx — 478-point Face Landmarker (Apache-2.0),
+  optional eyes-open/gaze attention
+    https://github.com/yakhyo/mediapipe-face-mesh-onnx
+  yakhyo/face-anti-spoofing — Silent-Face MiniFASNetV2 and MiniFASNetV1SE
+  (Apache-2.0), optional RGB anti-spoofing
+    https://github.com/yakhyo/face-anti-spoofing
+  ONNX Runtime (MIT) — loaded dynamically from the system package
+    https://onnxruntime.ai
+  libv4l-rs / v4l (MIT) — V4L2 bindings
+    https://github.com/raymanfx/libv4l-rs
+  ort (MIT OR Apache-2.0) — Rust ONNX Runtime bindings
+    https://github.com/pykeio/ort
+  aes-gcm (Apache-2.0 OR MIT) — AES-256-GCM template envelope
+    https://github.com/RustCrypto/AEADs
+  systemd-creds (LGPL-2.1-or-later) — invoked as a system tool to seal the
+  template key to the local TPM2; not linked into FaceID
+    https://systemd.io/CREDENTIALS/
+
+The SDDM theme is a modified copy of Omarchy's own minimal theme; setup
+clones the installed theme for its assets and replaces only Main.qml.
+
+Prior art and design references (all community pull requests to Omarchy):
+  omaFace                     https://github.com/L0adn9/omaface
+  omarchy#15887 (Dell XPS IR) https://github.com/omacom/omarchy/pull/15887
+  omarchy#14110 (Howdy)       https://github.com/omacom/omarchy/pull/14110
+  omarchy#12817 (faceauth)    https://github.com/omacom/omarchy/pull/12817
+  omarchy#11612 (Facelock)    https://github.com/omacom/omarchy/pull/11612
+  omarchy#8336  (Howdy lock)  https://github.com/omacom/omarchy/pull/8336
+  omarchy#6515  (polkit flows) https://github.com/omacom/omarchy/pull/6515

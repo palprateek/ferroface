@@ -1,0 +1,17 @@
+[package]
+name = "faceid-pam-module"
+description = "Ask-first PAM conversation module for the FaceID sudo lane"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lib]
+name = "pam_faceid"
+crate-type = ["cdylib"]
+
+[dependencies]
+
+[features]
+# Bridge to the original omaFace socket until the Rust broker takes over.
+omaface-compat = []
