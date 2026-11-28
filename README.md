@@ -78,7 +78,7 @@ omafaze enroll
 omafaze test
 ```
 
-The Arch package only places files on disk — `omafaze setup` wires up PAM, systemd sockets, and the Omarchy shell plugin. During `omafaze enroll`, follow the capture progress (`54%  Keep going`). Afterward, open **Omafaze** from your app launcher or run `omafaze settings` to configure places, preferences, and appearances.
+The Arch package only places files on disk — `omafaze setup` wires up PAM, systemd sockets, and the Omarchy shell plugin. During `omafaze enroll`, follow the capture bar (`[███████████░░░░░░░░░]  55%  Slowly turn your head in a circle`) and run `omafaze list` to view stored appearances. Afterward, open **Omafaze** from your app launcher or run `omafaze settings` to configure places, preferences, and appearances.
 
 ### Build from source (optional)
 
@@ -211,6 +211,7 @@ flowchart LR
 | Command | Purpose |
 | --- | --- |
 | `omafaze status [--json]` | Show camera status, service readiness, enabled places, and appearances |
+| `omafaze list [--json]` | List stored face appearances, camera lane (`IR`/`RGB`), sample counts, and timestamps |
 | `omafaze setup [--dry-run]` | Preview or apply PAM, systemd, SDDM, and Quickshell integration |
 | `omafaze settings` | Open the graphical Omafaze settings window |
 | `omafaze enroll [--name NAME]` | Capture up to 3 appearances (e.g., with/without glasses) |

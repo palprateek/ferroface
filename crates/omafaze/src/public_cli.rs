@@ -22,6 +22,7 @@ Usage: omafaze <command>
 
   setup [--dry-run]          set up PAM, lock screen and polkit; preview without applying
   status [--json]            what is set up and where Omafaze is used
+  list [--json]              list stored face appearances
   cameras                    list cameras and which one Omafaze uses
   emitter                    check that the IR light comes on
   enroll [--name NAME]       add your face (or an alternate appearance)
@@ -44,6 +45,7 @@ pub fn dispatch(args: &[OsString]) -> Option<ExitCode> {
     let second = arg(2);
     let result = match command.as_ref() {
         "" | "status" => status(first == "--json"),
+        "list" => list(&args[1..]),
         "-h" | "--help" | "help" => {
             println!("{USAGE}");
             Ok(true)
@@ -322,6 +324,8 @@ fn locked_out(engine: &Path, native: bool, user: &str) -> bool {
             .is_ok_and(|last| now.saturating_sub(last) <= 300)
 }
 
+const MAX_APPEARANCES: u8 = 3;
+
 #[derive(Deserialize, Serialize)]
 struct Appearance {
     name: String,
@@ -330,10 +334,104 @@ struct Appearance {
     samples: usize,
 }
 
+fn try_appearances(engine: &Path, user: &str) -> Result<Vec<Appearance>, String> {
+    let output = Command::new(engine)
+        .args(["list", user])
+        .output()
+        .map_err(|e| format!("cannot run {}: {e}", engine.display()))?;
+    if !output.status.success() {
+        return Err("cannot read stored faces (check: omafaze doctor)".into());
+    }
+    serde_json::from_str(&text(&output))
+        .map_err(|e| format!("invalid stored appearance list: {e}"))
+}
+
 fn appearances(engine: &Path, user: &str) -> Vec<Appearance> {
-    captured(engine, &["list", user])
-        .and_then(|raw| serde_json::from_str(&raw).ok())
-        .unwrap_or_default()
+    try_appearances(engine, user).unwrap_or_default()
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct ListOutput<'a> {
+    user: &'a str,
+    max_appearances: u8,
+    appearances: Vec<ListEntry<'a>>,
+}
+
+#[derive(Serialize)]
+struct ListEntry<'a> {
+    index: usize,
+    name: &'a str,
+    created: &'a str,
+    kind: &'a str,
+    samples: usize,
+}
+
+fn format_list(user: &str, rows: &[Appearance], max: u8) -> String {
+    if rows.is_empty() {
+        return format!("No faces enrolled for {user}. Run: omafaze enroll\n");
+    }
+    let width = rows.iter().map(|r| r.name.len()).max().unwrap_or(12).max(12);
+    let mut out = format!("Enrolled faces for {user} ({}/{max}):\n", rows.len());
+    for (i, row) in rows.iter().enumerate() {
+        let kind = if row.kind.is_empty() {
+            "-".to_owned()
+        } else {
+            row.kind.to_ascii_uppercase()
+        };
+        let unit = if row.samples == 1 { "sample" } else { "samples" };
+        let created = row.created.replacen('T', " ", 1);
+        out.push_str(&format!(
+            "  {}  {:<width$}  {:<3}  {:>2} {unit:<7}  {created}\n",
+            i + 1,
+            row.name,
+            kind,
+            row.samples,
+        ));
+    }
+    out
+}
+
+fn list(args: &[OsString]) -> CliResult {
+    let json = match args {
+        [] => false,
+        [flag] if flag == "--json" => true,
+        _ => return Err("usage: omafaze list [--json]".into()),
+    };
+    let user = status_user()?;
+    let engine = engine();
+    let installed =
+        accessat(CWD, &engine, Access::EXEC_OK, AtFlags::EACCESS).is_ok()
+            && fs::read_to_string(CONFIG).is_ok();
+    if !installed {
+        return Err("not installed".into());
+    }
+    let rows = try_appearances(&engine, &user)?;
+    if json {
+        let entries = rows
+            .iter()
+            .enumerate()
+            .map(|(i, row)| ListEntry {
+                index: i + 1,
+                name: &row.name,
+                created: &row.created,
+                kind: &row.kind,
+                samples: row.samples,
+            })
+            .collect();
+        let payload = ListOutput {
+            user: &user,
+            max_appearances: MAX_APPEARANCES,
+            appearances: entries,
+        };
+        println!(
+            "{}",
+            serde_json::to_string(&payload).map_err(|e| e.to_string())?
+        );
+    } else {
+        print!("{}", format_list(&user, &rows, MAX_APPEARANCES));
+    }
+    Ok(true)
 }
 
 #[derive(Serialize)]
@@ -400,7 +498,7 @@ fn status(json: bool) -> CliResult {
             service,
             user: &user,
             appearances: &rows,
-            max_appearances: 3,
+            max_appearances: MAX_APPEARANCES,
             places: Places {
                 lock: on(&config, "lock"),
                 login: on(&config, "login"),
@@ -581,5 +679,39 @@ mod tests {
         ] {
             assert!(validate_setting(key, value).is_err(), "{key} {value}");
         }
+    }
+
+    #[test]
+    fn list_formats_empty_and_enrolled_appearances() {
+        assert_eq!(
+            format_list("prateek", &[], 3),
+            "No faces enrolled for prateek. Run: omafaze enroll\n"
+        );
+        let rows = vec![
+            Appearance {
+                name: "Face".into(),
+                created: "2026-11-28T14:00:00".into(),
+                kind: "ir".into(),
+                samples: 24,
+            },
+            Appearance {
+                name: "Desk".into(),
+                created: "2026-11-28T14:05:10".into(),
+                kind: "rgb".into(),
+                samples: 1,
+            },
+        ];
+        assert_eq!(
+            format_list("prateek", &rows, 3),
+            "Enrolled faces for prateek (2/3):\n  \
+              1  Face          IR   24 samples  2026-11-28 14:00:00\n  \
+              2  Desk          RGB   1 sample   2026-11-28 14:05:10\n"
+        );
+    }
+
+    #[test]
+    fn list_rejects_unexpected_arguments() {
+        let extra = vec![OsString::from("--bogus")];
+        assert!(list(&extra).is_err());
     }
 }

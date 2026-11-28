@@ -26,4 +26,14 @@ fn standalone_parses_the_original_direct_cases() {
         assert_eq!(output.stdout, stdout, "{args:?}");
         assert_eq!(output.stderr, stderr, "{args:?}");
     }
+
+    let bad_list = Command::new(env!("CARGO_BIN_EXE_omafaze"))
+        .args(["list", "--bogus"])
+        .output()
+        .unwrap();
+    assert_eq!(bad_list.status.code(), Some(1));
+    assert_eq!(
+        String::from_utf8_lossy(&bad_list.stderr),
+        "omafaze: usage: omafaze list [--json]\n"
+    );
 }

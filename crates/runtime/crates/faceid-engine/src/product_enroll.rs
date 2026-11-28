@@ -45,7 +45,7 @@ pub(crate) fn enroll(user: &str, args: &[String]) -> Result<i32> {
         Ok(summary) => {
             #[cfg(feature = "candidate-scanner")]
             if !ui {
-                client.terminal_progress(100, "Enrollment saved")?;
+                client.finish_terminal_progress()?;
             }
             client.event(
                 json!({"type":"done","samples":summary.samples,"appearances":summary.count,"eyes":summary.eyes}),
@@ -289,7 +289,7 @@ fn poll(fd: i32, events: i16, wait: i32) -> io::Result<i16> {
 struct Client {
     ui: bool,
     #[cfg(feature = "candidate-scanner")]
-    terminal: bool,
+    progress_ui: TerminalProgress,
     progress_visible: bool,
     watch_input: bool,
     socket_output: bool,
@@ -312,7 +312,7 @@ impl Client {
         Self {
             ui,
             #[cfg(feature = "candidate-scanner")]
-            terminal: io::stdout().is_terminal(),
+            progress_ui: TerminalProgress::new(io::stdout().is_terminal(), Instant::now()),
             progress_visible: false,
             watch_input,
             socket_output: kind(1).is_some_and(|f| f.is_socket()),
@@ -374,18 +374,12 @@ impl Client {
     }
 
     #[cfg(feature = "candidate-scanner")]
-    fn terminal_progress(&mut self, percent: u32, hint: &str) -> Result<()> {
-        let text = format!("  {percent:>3}%  {hint}");
-        if !self.set_hint_changed(&text) {
-            return Ok(());
+    fn finish_terminal_progress(&mut self) -> Result<()> {
+        if let Some(chunk) = self.progress_ui.complete() {
+            self.write_output(&chunk)?;
         }
-        if self.terminal {
-            self.write_output(&format!("\r\x1b[2K{text}"))?;
-            self.progress_visible = true;
-            Ok(())
-        } else {
-            self.event(serde_json::Value::Null, &text)
-        }
+        self.progress_visible = false;
+        Ok(())
     }
 
     fn progress(&mut self, status: Status) -> Result<()> {
@@ -398,7 +392,7 @@ impl Client {
                 let segments = POSES.len();
                 self.event(
                     json!({"type":"start","segments":segments}),
-                    "Omafaze: look at the screen, then slowly move your head in a circle.",
+                    "Omafaze: look straight at the screen, then slowly move your head in a circle.",
                 )?;
                 return Ok(());
             }
@@ -423,8 +417,19 @@ impl Client {
             } => {
                 const SEGMENTS: usize = omafaze_candidate_scanner::SEGMENTS;
                 if !self.ui {
-                    let percent = filled.count_ones() * 100 / SEGMENTS as u32;
-                    return self.terminal_progress(percent, &hint);
+                    if let Some(chunk) = self.progress_ui.advance(
+                        frontal,
+                        filled.count_ones(),
+                        SEGMENTS as u32,
+                        &hint,
+                        Instant::now(),
+                    ) {
+                        self.write_output(&chunk)?;
+                        if self.progress_ui.terminal {
+                            self.progress_visible = true;
+                        }
+                    }
+                    return Ok(());
                 }
                 let filled: [u8; SEGMENTS] = std::array::from_fn(|i| ((filled >> i) & 1) as u8);
                 return self.event(
@@ -468,5 +473,236 @@ impl Client {
             "frontal":self.frontal,"preview":self.preview}),
             hint,
         )
+    }
+}
+
+#[cfg(feature = "candidate-scanner")]
+struct TerminalProgress {
+    terminal: bool,
+    max_percent: u32,
+    shown_hint: &'static str,
+    shown_since: Option<Instant>,
+    pending_hint: &'static str,
+    pending_since: Option<Instant>,
+    last_draw: Option<Instant>,
+    last_drawn: Option<(u32, &'static str)>,
+}
+
+#[cfg(feature = "candidate-scanner")]
+impl TerminalProgress {
+    const DRAW_INTERVAL: Duration = Duration::from_millis(65);
+    const MIN_DWELL: Duration = Duration::from_millis(900);
+    const CORRECTION_DELAY: Duration = Duration::from_millis(450);
+    const BLUR_DELAY: Duration = Duration::from_millis(650);
+    const PHASE_DELAY: Duration = Duration::from_millis(180);
+    const BAR_WIDTH: usize = 20;
+
+    fn new(terminal: bool, now: Instant) -> Self {
+        let _ = now;
+        Self {
+            terminal,
+            max_percent: 0,
+            shown_hint: "",
+            shown_since: None,
+            pending_hint: "",
+            pending_since: None,
+            last_draw: None,
+            last_drawn: None,
+        }
+    }
+
+    fn normalize_hint(raw: &str) -> &'static str {
+        match raw {
+            "Position your face in front of the camera" => "Position your face in view",
+            "Only one face, please" => "Only one face in frame",
+            "Move into the middle of the view" => "Center your face in view",
+            "Move a little closer" => "Move slightly closer",
+            "Hold still" => "Hold steady",
+            "Open your eyes and look at the screen" => "Open your eyes and look ahead",
+            "Look straight at the screen" => "Look straight ahead",
+            "Slowly move your head in a circle" | "Keep going" => {
+                "Slowly turn your head in a circle"
+            }
+            "Not so far" => "Turn slightly less",
+            _ => "Slowly turn your head in a circle",
+        }
+    }
+
+    fn scaled_percent(frontal: u32, filled_count: u32, segments: u32) -> u32 {
+        let angle_target = (segments * 3 / 4).max(1);
+        let center_target = 6;
+        let total = center_target + angle_target;
+        let done = frontal.min(center_target) + filled_count.min(angle_target);
+        ((done * 100) / total).min(99)
+    }
+
+    fn format_bar(percent: u32, hint: &str) -> String {
+        let pct = percent.min(100) as usize;
+        let filled = (pct * Self::BAR_WIDTH + 50) / 100;
+        let empty = Self::BAR_WIDTH.saturating_sub(filled);
+        format!(
+            "  [{}{}] {:>3}%  {hint}",
+            "█".repeat(filled),
+            "░".repeat(empty),
+            pct
+        )
+    }
+
+    fn smooth_hint(&mut self, raw: &str, now: Instant) -> &'static str {
+        let candidate = Self::normalize_hint(raw);
+        let Some(shown_since) = self.shown_since else {
+            self.shown_hint = candidate;
+            self.shown_since = Some(now);
+            return candidate;
+        };
+        if candidate == self.shown_hint {
+            self.pending_hint = "";
+            self.pending_since = None;
+            return self.shown_hint;
+        }
+        if self.pending_hint != candidate {
+            self.pending_hint = candidate;
+            self.pending_since = Some(now);
+            return self.shown_hint;
+        }
+        let held = now.saturating_duration_since(shown_since);
+        let pending_for = self
+            .pending_since
+            .map_or(Duration::ZERO, |t| now.saturating_duration_since(t));
+        // Advance promptly from initial center alignment to circle capture,
+        // while requiring brief motion blurs / positioning blips to persist.
+        let (min_dwell, min_pending) = if self.shown_hint == "Look straight ahead"
+            && candidate == "Slowly turn your head in a circle"
+        {
+            (Duration::from_millis(200), Self::PHASE_DELAY)
+        } else if candidate == "Hold steady" {
+            (Self::MIN_DWELL, Self::BLUR_DELAY)
+        } else {
+            (Self::MIN_DWELL, Self::CORRECTION_DELAY)
+        };
+        if held >= min_dwell && pending_for >= min_pending {
+            self.shown_hint = candidate;
+            self.shown_since = Some(now);
+            self.pending_hint = "";
+            self.pending_since = None;
+        }
+        self.shown_hint
+    }
+
+    fn advance(
+        &mut self,
+        frontal: u32,
+        filled_count: u32,
+        segments: u32,
+        raw_hint: &str,
+        now: Instant,
+    ) -> Option<String> {
+        let percent = self
+            .max_percent
+            .max(Self::scaled_percent(frontal, filled_count, segments));
+        self.max_percent = percent;
+        let hint = self.smooth_hint(raw_hint, now);
+        let changed = self.last_drawn != Some((percent, hint));
+        if !changed {
+            return None;
+        }
+        if self.terminal {
+            let hint_changed = self
+                .last_drawn
+                .is_some_and(|(_, prev_hint)| prev_hint != hint);
+            let due = self
+                .last_draw
+                .is_none_or(|last| now.saturating_duration_since(last) >= Self::DRAW_INTERVAL);
+            if !hint_changed && !due {
+                return None;
+            }
+            self.last_draw = Some(now);
+            self.last_drawn = Some((percent, hint));
+            Some(format!("\r{}\x1b[K", Self::format_bar(percent, hint)))
+        } else {
+            let milestone_step = percent / 25;
+            let prev_step = self.last_drawn.map(|(p, _)| p / 25);
+            let hint_changed = self.last_drawn.is_none_or(|(_, h)| h != hint);
+            if !hint_changed && prev_step == Some(milestone_step) {
+                return None;
+            }
+            self.last_draw = Some(now);
+            self.last_drawn = Some((percent, hint));
+            Some(format!("{}\n", Self::format_bar(percent, hint)))
+        }
+    }
+
+    fn complete(&mut self) -> Option<String> {
+        let bar = Self::format_bar(100, "Saved");
+        self.last_drawn = Some((100, "Saved"));
+        if self.terminal {
+            Some(format!("\r{bar}\x1b[K\n"))
+        } else {
+            Some(format!("{bar}\n"))
+        }
+    }
+}
+
+#[cfg(all(test, feature = "candidate-scanner"))]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn transient_frame_blips_do_not_flicker_terminal_hint() {
+        let t0 = Instant::now();
+        let mut ui = TerminalProgress::new(true, t0);
+
+        let first = ui
+            .advance(6, 4, 24, "Slowly move your head in a circle", t0)
+            .unwrap();
+        assert!(first.starts_with('\r'));
+        assert!(first.ends_with("\x1b[K"));
+        assert!(!first.contains("\x1b[2K"));
+        assert!(first.contains("Slowly turn your head in a circle"));
+
+        // Alternating between "Circle" and "Keep going" emits nothing at the same %.
+        assert!(
+            ui.advance(6, 4, 24, "Keep going", t0 + Duration::from_millis(80))
+                .is_none()
+        );
+        // Brief "Hold still" blur blips must not flicker into the output.
+        assert!(
+            ui.advance(6, 4, 24, "Hold still", t0 + Duration::from_millis(160))
+                .is_none()
+        );
+        assert!(
+            ui.advance(6, 4, 24, "Hold still", t0 + Duration::from_millis(240))
+                .is_none()
+        );
+        // Recovery back to turning stays completely calm.
+        assert!(
+            ui.advance(6, 4, 24, "Keep going", t0 + Duration::from_millis(320))
+                .is_none()
+        );
+
+        // Sustained "Hold still" past dwell + blur delay updates calmly once.
+        let _ = ui.advance(6, 4, 24, "Hold still", t0 + Duration::from_millis(950));
+        let updated = ui
+            .advance(6, 4, 24, "Hold still", t0 + Duration::from_millis(1650))
+            .unwrap();
+        assert!(updated.contains("Hold steady"));
+    }
+
+    #[test]
+    fn completion_reaches_100_percent_and_progress_never_regresses() {
+        let t0 = Instant::now();
+        let mut ui = TerminalProgress::new(true, t0);
+        let a = ui
+            .advance(6, 12, 24, "Keep going", t0)
+            .unwrap();
+        assert!(a.contains("75%"));
+        // Regressing frontal/filled never decreases displayed percentage.
+        let b = ui
+            .advance(2, 0, 24, "Keep going", t0 + Duration::from_millis(100))
+            .is_none();
+        assert!(b);
+        let done = ui.complete().unwrap();
+        assert!(done.contains("100%  Saved"));
+        assert!(done.ends_with("\x1b[K\n"));
     }
 }

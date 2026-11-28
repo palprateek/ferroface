@@ -2,6 +2,7 @@ Usage: omafaze <command>
 
   setup [--dry-run]          set up PAM, lock screen and polkit; preview without applying
   status [--json]            what is set up and where Omafaze is used
+  list [--json]              list stored face appearances
   cameras                    list cameras and which one Omafaze uses
   emitter                    check that the IR light comes on
   enroll [--name NAME]       add your face (or an alternate appearance)
