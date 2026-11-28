@@ -5,9 +5,14 @@ use std::time::{Duration, Instant};
 
 use faceid_core::camera::{self, Capture, ProductCamera};
 use faceid_core::config::Config;
-use faceid_core::frame::{Grey, Rgb};
+use faceid_core::frame::Grey;
+#[cfg(not(feature = "candidate-scanner"))]
+use faceid_core::frame::Rgb;
+#[cfg(not(feature = "candidate-scanner"))]
 use faceid_core::geometry::{Face, Rect, align};
-use faceid_core::models::{self, AnchorConfig, ModelSet};
+use faceid_core::models;
+#[cfg(not(feature = "candidate-scanner"))]
+use faceid_core::models::{AnchorConfig, ModelSet};
 use faceid_core::{Error, Result, attention, config_path, model_dir, pad};
 
 pub(crate) fn dispatch(args: &[String]) -> Option<Result<i32>> {
@@ -209,6 +214,14 @@ fn check_models(dir: &Path) -> Result<()> {
     Ok(())
 }
 
+#[cfg(feature = "candidate-scanner")]
+fn selftest(dir: &Path) -> Result<()> {
+    // check_models loads the candidate sessions. ONNX Runtime does not allow
+    // a second environment in this process for the legacy synthetic probe.
+    check_models(dir)
+}
+
+#[cfg(not(feature = "candidate-scanner"))]
 fn selftest(dir: &Path) -> Result<()> {
     check_models(dir)?;
     let mut models = ModelSet::open(dir)?;
@@ -245,6 +258,7 @@ fn selftest(dir: &Path) -> Result<()> {
     Ok(())
 }
 
+#[cfg(not(feature = "candidate-scanner"))]
 fn synthetic_face() -> (Grey, Rgb, Face) {
     const WIDTH: u32 = 640;
     const HEIGHT: u32 = 400;

@@ -29,7 +29,7 @@ work=$(mktemp -d)
 cp packaging/PKGBUILD "$work/"
 BUILDDIR="$work/build" PKGDEST="$work" makepkg -D "$work" --nosign
 
-package="$work/omafaze-0.1.0-8-x86_64.pkg.tar.zst"
+package="$work/omafaze-0.1.0-9-x86_64.pkg.tar.zst"
 pacman -Qip "$package"
 check=$(mktemp -d)
 bsdtar -xf "$package" -C "$check" usr
@@ -54,7 +54,7 @@ cargo test --locked --workspace --manifest-path crates/runtime/Cargo.toml --feat
 With Bubblewrap and cached Arch archives for `onnxruntime-cpu` and `cpuinfo`
 (including their adjacent `.sig` files), optionally run
 `bash packaging/smoke-test.sh "$check" "$ort_archive" "$cpuinfo_archive"`.
-It verifies those signatures and runs synthetic inference with no camera,
+It verifies those signatures and loads the packaged scanner models with no camera,
 network, desktop session, or enrollment.
 
 ## Local installation and distribution
